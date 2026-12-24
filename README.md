@@ -6,12 +6,12 @@ Exchange uses your existing Owl session. No other MCP server is required.
 
 ## Get started
 
-Download the [matching XPI and Node package](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.3.2).
+Download the [matching XPI and Node package](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.4.0).
 Install the XPI in Thunderbird after reviewing its privileged Experiment access.
 Keep Thunderbird running. With Node 22.18+ in a stable directory, run
 
 ```sh
-npm install --ignore-scripts ./gzx-mail-mcp-0.3.2.tgz
+npm install --ignore-scripts ./gzx-mail-mcp-0.4.0.tgz
 npx --no-install gzx-mail-mcp setup --client codex --with-skill
 ```
 
@@ -34,7 +34,7 @@ planning meetings. It installs in `~/.agents/skills/gzx-mail`. Use a client that
 discovers this directory. Installing the skill grants no extra mail permissions.
 
 Already configured the server? From the directory containing the installed
-0.3.2 package, add just the skill without changing the server entry or profile.
+0.4.0 package, add just the skill without changing the server entry or profile.
 
 ```sh
 npx --no-install gzx-mail-mcp setup --skill-only
@@ -45,23 +45,40 @@ Restart your agent and try `$gzx-mail Разбери рабочую почту �
 Setup skips existing skill paths. See [updates and removal](docs/setup.md#agent-skill)
 and the [optional read-only Codex helper](skills/gzx-mail/references/read.md).
 
+## Diagnostics and updates
+
+Run `npx --no-install gzx-mail-mcp doctor --client codex` with Thunderbird running.
+Check that the client can actually call `listAccounts`. Local tools can still
+appear if the extension is offline or the versions differ. Use a dedicated
+installation directory so a development build cannot replace your live server.
+Refresh the agent's MCP catalog or start a new session after changing its config.
+
+For installations starting at 0.4.0, preview a paired update with
+`npx --no-install gzx-mail-mcp update --with-skill`. See
+[installation, backup and rollback](docs/setup.md) and [release notes](CHANGELOG.md).
+For older versions install the new package and matching XPI together, then
+point the existing client entry to the new dist/index.js. Keep the old pair
+available for rollback.
+
 ## Everyday mode
 
-With send and write enabled the default view has 23 tools. The advanced view
-uses `GZX_MODE=full` and exposes 73 including the original low-level tools.
+With send and write enabled the default view has 31 tools. The advanced view
+uses `GZX_MODE=full` and exposes 81 including the original low-level tools.
 The active catalog depends on local permissions and the installed extension.
 
 | Request | Tools and boundaries |
 |---|---|
-| Search across accounts | mail_search scans Inbox and Sent by default, up to 12 folders. Supply folderPath to target a specific folder. |
-| Read a conversation | mail_thread uses RFC IDs, References and In-Reply-To. Similar subjects are separate candidates. getMessage reads one message. |
+| Search across accounts | mail_search scans Inbox and Sent by default, up to 100 folders. Use folderPath to target one. Pass nextCursor as cursor with identical filters for the next page (up to 200 messages). |
+| Read a conversation | mail_thread uses RFC IDs, References and In-Reply-To. Similar subjects are separate candidates. Use offset=0 and nextOffset for ordered pages of up to 50. Set scanWindow to look for changed subjects. getMessage reads one message. A mid: link requires a registered handler. |
 | Review pending requests | inbox_digest samples the latest 30 messages per folder and extracts possible commitments, questions and dates. Verify heuristics against the source. |
-| Check or send mail | mail_send takes from, to, subject, body and optional attachments. mail_reply uses the original account and replies to a single From address, ignoring Reply-To. Both preview by default. |
+| Review a time range | mail_briefing groups notifications and highlights requests, deadlines and promises. Pass calendar to include a separate agenda window. Use mail_unanswered, mail_waiting, mail_commitments or mail_followups for individual views. |
+| Check or send mail | mail_send, mail_reply and mail_forward preview by default. Optional isHtml supports basic markup. includeSignature uses the configured signature when available. |
 | Confirm delivery | mail_receipt compares Message-ID, sender and recipient in Sent and an accessible destination Inbox. External delivery remains unknown without access to the receiving account. |
-| Plan time | calendar_agenda merges events. calendar_find_slot handles IANA zones, work hours, weekends and buffers. Optional participants use Exchange. Gaps are unconfirmed. |
+| Plan time | calendar_agenda highlights conflicts and possible absences. calendar_find_slot handles IANA zones, work hours, weekends and buffers. Optional participants use Exchange. Use absences to block leave and requireConfirmedFree to exclude gaps. |
+| Prepare and compare | calendar_prepare finds earlier mail by subject. calendar_changes compares a fixed window with a previous snapshotId passed as since. Only eight snapshots are retained in the same running process. A missing event may simply be hidden. |
 | Exchange | searchExchangeDirectory searches the GAL, including room names. getExchangeFreeBusy returns reported intervals. listExchangeSharedMailboxes lists locally mounted mailboxes. |
 | Documents | searchAttachments locates files. gzx_documents reads, compares, searches and exports selected attachments with rule-based categories and SHA-256 deduplication. OCR requires Windows language packs. |
-| Quick search and health | mail_index builds an in-memory FTS5 snapshot of up to 200 recent headers and previews in one folder. It expires after 60 seconds. mail_health checks each inbox. |
+| Quick search and health | mail_index builds an in-memory FTS5 snapshot of up to 200 recent headers and previews in one folder. It expires after 60 seconds and rechecks its input before reuse. mail_health checks inboxes or a specific folderPath and accountId. Owl folder loads do not prove server freshness. |
 
 Also available in everyday mode are listAccounts, saveDraft, listCalendars,
 createEvent, updateEvent, deleteEvent and respondToInvitation. The advanced
@@ -70,6 +87,22 @@ bulk operations, direct MIME tools and the original guarded Owl helpers.
 Outbound inline images require drafts. Scheduled drafts require Send Later.
 Owl 1.6.2 provides no verified connector for vacation replies, server rules
 or typed room booking here. Local mail filters operate in Thunderbird.
+
+## Evidence and send previews
+
+For reviews, pass one accountId and ISO startDate and endDate with offsets.
+The review scans up to 500 messages per Inbox or Sent folder and uses the
+first 16,000 characters for signals. Follow nextOffset and inspect partial,
+warnings and counts. Narrow date ranges to recover truncated input. Review
+the original thread before deciding who owes a reply. Grouped Jira and GitLab
+notices do not establish the current status of an issue.
+
+For replies and forwards, inspect the quoted source and reuse the preview's
+confirmedOriginalSha256. A changed original requires a new preview.
+For replyAll or a redirected Reply-To, also confirm the exact To and Cc list
+via confirmedRecipients. Only a single Reply-To mailbox is supported.
+For forwarding, inspect originalAttachments and confirm their names in order
+via confirmedAttachments. Delivery checks address the primary recipient only.
 
 ## Notifications and permissions
 
@@ -100,7 +133,11 @@ prove delivery. A folder refresh reporting loaded may be local only.
 The package builder assembles shared-scope Thunderbird Experiment fragments
 from extension/mcp_server/parts and extension/*.inc, checks the combined JS
 and packages an explicit allowlist. Build the XPI before installing.
-CI tests pushes and pull requests. Version tags build release artifacts.
+package.json is the version source. The packager stamps the manifest template
+and generates buildinfo.json. Install the built XPI only. CI tests pushes and
+pull requests, including skill references against the catalog. A weekly
+workflow compares the stable Thunderbird release with the declared range.
+It does not install updates or prove runtime compatibility. Version tags build release artifacts.
 The Node CLI is distributed via GitHub Releases. No npm registry login is required.
 
 ## Attribution

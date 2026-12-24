@@ -1,6 +1,6 @@
 {
   "name": "gzx-mail-mcp",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -30,6 +30,7 @@
     "scripts/documents.py",
     "scripts/requirements.txt",
     "docs",
+    "CHANGELOG.md",
     "skills/gzx-mail/SKILL.md",
     "skills/gzx-mail/references/read.md",
     "skills/gzx-mail/scripts/read_mcp.py",

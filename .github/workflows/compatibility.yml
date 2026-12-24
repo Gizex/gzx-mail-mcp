@@ -1,0 +1,13 @@
+name: Thunderbird release range
+on:
+  schedule:
+    - cron: '31 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  range:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check-thunderbird.py

@@ -92,3 +92,72 @@ run the standalone command again with `--apply`. For a linked installation,
 update the managed source instead. To uninstall, move only the installed
 `gzx-mail` directory out of the skills directory. Restore any previous copy
 and restart the agent. MCP configuration and Thunderbird remain unchanged.
+
+## Doctor
+
+With Thunderbird running, run `gzx-mail-mcp doctor --client codex`. For another
+client choose the same name as in setup. Use `--profile PATH` whenever profile
+selection is ambiguous. Doctor compares the standard setup entry to this
+installation and profile without launching the configured command. Custom
+TOML layouts, wrappers and environment overrides may need manual inspection.
+
+Doctor reads add-on metadata, checks the authenticated local extension,
+requests an Inbox refresh for each accessible account with identities and
+checks calendar access over the next 24 hours. It prints counts and statuses
+without printing message text, tokens or addresses. No test mail is sent.
+An Owl refresh can complete locally with provider freshness unconfirmed.
+Configured write and send flags do not prove that a specific operation is
+permitted. An exit code of 1 means at least one check needs attention.
+
+If the live bridge works but tools are missing in a current conversation,
+check the client's enabled MCP servers and tool filters. Restart the client
+and check a new conversation before editing the Thunderbird profile.
+
+## Update and rollback
+
+Use the CLI from the installed `node_modules/gzx-mail-mcp` package at
+version 0.4.0 or later. For older versions, install a matched pair first.
+The updater requires Python 3.11+ (`python` on Windows or `python3` elsewhere)
+to inspect archive contents. It never runs downloaded scripts or npm hooks.
+
+```sh
+gzx-mail-mcp update --with-skill
+gzx-mail-mcp update --with-skill --version X.Y.Z --apply
+```
+
+The first command previews the latest GitHub release. Review the release
+and replace X.Y.Z with that exact version. Only install releases you trust.
+Close Thunderbird and every MCP client before applying. Setup checks the
+process list and refuses updates if Thunderbird appears to be running.
+Omit `--with-skill` from both commands to leave the shared skill untouched.
+The flag updates an existing unmodified shared copy. Use `setup --skill-only`
+afterward for a first installation. Select a custom profile with `--profile PATH`.
+
+For an offline update use `--bundle DIR` instead of `--version X.Y.Z` on both
+commands. Supply only trusted release assets in DIR, including SHA256SUMS,
+the XPI and the tgz. The updater checks both digests. Checksums shipped
+alongside the downloads detect corruption but do not authenticate a publisher.
+
+The updater requires a Thunderbird 162.x profile, a matching installed
+`extensions/gzx-mail@gizex.github.io.xpi` and, if active, the tested Owl
+1.6.2. It replaces package files in place. If dependencies, command paths,
+scripts or compatibility requirements change, use a fresh installation.
+It does not modify the enclosing npm project's dependency pins or lockfile.
+Reinstalling from an older lockfile can revert the Node package independently
+of the extension. Keep the installation directory dedicated to this tool.
+
+Before replacing files, the updater prints a backup directory under
+`~/.gzx-mail-mcp/backups`. Keep it private. This backup covers the affected
+package, XPI and optional skill files only. It does not include the mailbox
+or replace a profile backup. After updating, start Thunderbird, run doctor
+and restart the clients. To undo the update with the applications closed,
+provide the exact backup directory from the same installation and profile.
+
+```sh
+gzx-mail-mcp rollback --backup DIR
+gzx-mail-mcp rollback --backup DIR --apply
+```
+
+Rollback checks backup integrity and refuses to overwrite subsequent edits.
+After a failed write, the updater attempts to undo changes automatically.
+If interrupted, keep the applications closed and check the rollback preview.

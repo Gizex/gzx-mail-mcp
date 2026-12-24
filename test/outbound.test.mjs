@@ -8,6 +8,7 @@ import { outbound } from "../dist/outbound.js";
 const from = "me@example.org", to = "alex@example.org", messageId = "Id@example.org";
 const draft = {from, to, body:"Test", subject:"Hello"};
 const reply = {folderPath:"original", messageId:"parent@example.org", body:"Thanks"};
+const sha256 = "a".repeat(64);
 const submit = {dryRun:false, requestId:crypto.randomUUID()};
 const identity = {id:"id1", email:from};
 const accounts = [{id:"work", type:"owl", identities:[identity]},
@@ -27,7 +28,8 @@ async function fixture(t, overrides = {}, allow = true) {
       {accountId:"work", path:"sent", type:"sent"}, {accountId:"home", path:"received", type:"inbox"}],
     getMessageHeaders:args=>args.folderPath==="original" ? parent : header,
     refreshFolder:()=>({success:true}),
-    dryRunCompose:()=>report,
+    dryRunCompose:args=>({...report,...(args.originalAction && {
+      original:{sha256,action:args.originalAction, author:to, to, cc:[], attachments:[]}})}),
     sendMail:()=>({success:true, message:"Message sent", messageId:"<Id@example.org>"}),
     replyToMessage:()=>({success:true, message:"Reply sent", messageId}),
     ...overrides
@@ -61,7 +63,7 @@ test("reject ambiguous identity, wrong account, ambiguous author and unexpected 
     {dryRunCompose:()=>({...report,resolvedIdentity:accounts[1].identities[0]})}
   ]) {
     const {mail_reply,calls} = await fixture(t,override);
-    await assert.rejects(mail_reply({...reply,...submit}));
+    await assert.rejects(mail_reply({...reply,...submit,confirmedOriginalSha256:sha256}));
     assert.ok(!calls.some(c=>c.name==="replyToMessage"));
   }
   const {mail_reply} = await fixture(t);
@@ -70,10 +72,10 @@ test("reject ambiguous identity, wrong account, ambiguous author and unexpected 
 
 test("native reply targets only the original author and verifies both copies", async t=>{
   const {mail_reply,calls} = await fixture(t);
-  const result = await mail_reply({...reply,...submit});
+  const result = await mail_reply({...reply,...submit,confirmedOriginalSha256:sha256});
   assert.equal(result.deliveryVerified,true);
   assert.deepEqual(calls.find(c=>c.name==="replyToMessage").args,
-    {...reply,to,from:"id1",replyAll:false,isHtml:false,includeSignature:false,skipReview:true});
+    {...reply,expectedOriginalSha256:sha256,to,from:"id1",replyAll:false,isHtml:false,includeSignature:false,skipReview:true});
   assert.deepEqual(calls.filter(c=>c.name==="getMessageHeaders").slice(1).map(c=>c.args),
     [{folderPath:"sent",messageId},{folderPath:"received",messageId}]);
 });
@@ -111,6 +113,89 @@ test("inconclusive verification never causes submission to fail or retry", async
 test("lost response reserves UUID across send and reply", async t=>{
   const {mail_send,mail_reply,calls} = await fixture(t,{sendMail:()=>{throw Error("timeout");}});
   await assert.rejects(mail_send({...draft,...submit}),/unknown/);
-  await assert.rejects(mail_reply({...reply,...submit}),/Duplicate/);
+  await assert.rejects(mail_reply({...reply,...submit,confirmedOriginalSha256:sha256}),/Duplicate/);
   assert.ok(!calls.some(c=>c.name==="replyToMessage"));
+});
+
+test("HTML and signature choices survive preflight and submission, active content is refused", async t=>{
+  const {mail_send,calls}=await fixture(t,{dryRunCompose:()=>({...report,isHtml:true})});
+  const formatted={...draft,isHtml:true,includeSignature:true,body:'<p><b>Hello</b> <a href="https://example.org">link</a></p>'};
+  for(const body of ['<img src="file:///foo">','<script>1</script>', '<p style="color:red">hi</p>', '<a href="javascript:1">x</a>'])
+    await assert.rejects(mail_send({...formatted,body,...submit}),/Unsupported HTML/);
+  await mail_send({...formatted,...submit});
+  assert.deepEqual(calls.find(c=>c.name==="sendMail").args,
+    {...formatted,from:identity.id,skipReview:true});
+});
+
+test("reply-all and redirected replies require the exact reviewed envelope, no native recipient expansion", async t=>{
+  const redirected="team@example.org", cc=["bob@example.org","cal@example.org"];
+  for(const replyAll of [false,true]) {
+    const copies=replyAll ? cc : [];
+    const args={...reply,replyAll};
+    const {mail_reply,calls}=await fixture(t,{dryRunCompose:a=>({...report,
+      recipients:{to:1,cc:copies.length,bcc:0},
+      original:{sha256,action:a.originalAction,author:to,to:redirected,cc:copies,attachments:[]}})});
+    const preview=await mail_reply(args);
+    assert.deepEqual(preview.confirmedRecipients,[redirected,...copies]);
+    assert.equal(preview.originalAuthor,to);
+    await assert.rejects(mail_reply({...args,...submit}),/confirmedRecipients/);
+    await assert.rejects(mail_reply({...args,...submit,confirmedRecipients:[to]}),/confirmedRecipients/);
+    const result=await mail_reply({...args,...submit,confirmedOriginalSha256:preview.confirmedOriginalSha256,confirmedRecipients:preview.confirmedRecipients});
+    assert.equal(result.status,"submitted");
+    const sent=calls.filter(c=>c.name==="replyToMessage");
+    assert.equal(sent.length,1);
+    assert.equal(sent[0].args.replyAll,false);
+    assert.equal(sent[0].args.to,redirected);
+    assert.equal(sent[0].args.cc,copies.join(", ") || undefined);
+  }
+});
+
+test("withheld, missing, conflicting and unverified originals cannot be replied to or forwarded",async t=>{
+  for (const override of [
+    {dryRunCompose:()=>report},
+    {getMessageHeaders:()=>({...parent,encryptedContentWithheld:true})},
+    {dryRunCompose:()=>({...report,wouldSucceed:false,blockers:["protected"]})},
+    {dryRunCompose:()=>({...report,original:{sha256,action:"reply",author:from,to,cc:[],attachments:[]}})}
+  ]){
+    const {mail_reply,mail_forward,calls}=await fixture(t,override);
+    await assert.rejects(mail_reply({...reply,...submit,confirmedOriginalSha256:sha256}));
+    await assert.rejects(mail_forward({...reply,...submit,to}));
+    assert.ok(!calls.some(c=>["forwardMessage","replyToMessage"].includes(c.name)));
+  }
+});
+
+test("forward checks original attachment names separately from added files and shares the send ledger",async t=>{
+  const attachments=[join(tmpdir(),"extra.txt")], originalAttachments=[{name:"source.pdf",size:null}];
+  const {mail_forward,mail_send,calls}=await fixture(t,{
+    dryRunCompose:a=>a.originalAction ? {...report,attachments:[{name:"extra.txt",size:5}],
+      original:{sha256,action:"forward",attachments:originalAttachments}} : report,
+    forwardMessage:()=>({success:true,message:"Forward sent with 2 attachment(s)",messageId})
+  });
+  const args={...reply,to,attachments};
+  const preview=await mail_forward(args);
+  assert.deepEqual(preview.originalAttachments,originalAttachments);
+  for(const confirmedAttachments of [undefined,[],["other.txt"]])
+    await assert.rejects(mail_forward({...args,...submit,confirmedAttachments}),/confirmedAttachments/);
+  const result=await mail_forward({...args,...submit,confirmedOriginalSha256:preview.confirmedOriginalSha256,confirmedAttachments:preview.confirmedAttachments});
+  assert.equal(result.status,"submitted");
+  const sends=calls.filter(c=>c.name==="forwardMessage");
+  assert.equal(sends.length,1);
+  assert.deepEqual(sends[0].args.expectedOriginalAttachments,["source.pdf"]);
+  assert.equal(sends[0].args.expectedOriginalSha256,sha256);
+  assert.deepEqual(sends[0].args.attachments,attachments);
+  await assert.rejects(mail_send({...draft,...submit}),/Duplicate/);
+});
+
+test("missing or stale source confirmation cannot submit or reserve the UUID",async t=>{
+  for(const name of ["mail_reply","mail_forward"]) {
+    const f=await fixture(t,{forwardMessage:()=>({success:true,message:"Forward sent with 0 attachment(s)",messageId})});
+    const input=name==="mail_reply" ? reply : {...reply,to};
+    const preview=await f[name](input);
+    assert.equal(preview.confirmedOriginalSha256,sha256);
+    for(const confirmedOriginalSha256 of [undefined,"b".repeat(64)])
+      await assert.rejects(f[name]({...input,...submit,confirmedOriginalSha256}),/confirmedOriginalSha256/);
+    assert.ok(!f.calls.some(c=>["replyToMessage","forwardMessage"].includes(c.name)));
+    const result=await f[name]({...input,...submit,confirmedOriginalSha256:preview.confirmedOriginalSha256});
+    assert.equal(result.status,"submitted");
+  }
 });

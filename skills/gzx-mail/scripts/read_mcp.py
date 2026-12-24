@@ -8,6 +8,7 @@ from threading import Timer
 import tomllib
 
 READ = frozenset("""
+mail_unanswered mail_waiting mail_followups mail_briefing mail_commitments calendar_prepare
 listAccounts mail_health mail_search mail_thread inbox_digest mail_receipt
 listFolders searchMessages getMessage getMessages getMessageHeaders searchAttachments
 listCalendars calendar_agenda calendar_find_slot listEvents listTasks

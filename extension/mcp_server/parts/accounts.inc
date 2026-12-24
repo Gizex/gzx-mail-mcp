@@ -93,6 +93,7 @@
                     accountId: accountKey,
                     totalMessages: folder.getTotalMessages(false),
                     unreadMessages: folder.getNumUnread(false),
+                    offline: Services.io.offline,
                     depth,
                     isFavorite: isFavoriteFolder(folder.flags)
                   });

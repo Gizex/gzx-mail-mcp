@@ -991,6 +991,17 @@
             // BEGIN REFRESH FOLDER TOOL
             const folderOpsInFlight = new Map();
             const LOCAL_FOLDER_OPERATION_TYPES = new Set(["none", "pop3", "rss"]);
+            const OWL_FOLDER_TYPES = new Set(["owl", "owl-ews", "owl-eas", "owl-graph"]);
+
+            function folderFreshness(folder, outcome) {
+              const type = folder.server?.type;
+              // FolderLoaded and a change in counts are local observations.
+              // The only provider callback we verify is an IMAP update URL.
+              const confirmed = type === "imap" && outcome.status === "loaded" && outcome.updateConfirmed === true;
+              const freshness = LOCAL_FOLDER_OPERATION_TYPES.has(type) ? "local"
+                : Services.io.offline ? "offline" : confirmed ? "confirmed" : "unconfirmed";
+              return { checkedAt: new Date().toISOString(), freshness, updateConfirmed: freshness === "confirmed" };
+            }
 
             function refreshFolderCounts(folder) {
               try {
@@ -1119,7 +1130,8 @@
               }
               return waitForRefresh(folderOpsInFlight, folder.URI, timeoutMs,
                 lifecycle => startFolderSync(folder, lifecycle, localOperation),
-                { requireFreshUpdate: requireFreshUpdate && !local, localOperation, retryIdleRemote });
+                { requireFreshUpdate: requireFreshUpdate && !local && !OWL_FOLDER_TYPES.has(folder.server?.type),
+                  localOperation, retryIdleRemote });
             }
 
             async function syncOneFolder(folder, timeoutMs, repair = false) {
@@ -1136,7 +1148,7 @@
                 success: outcome.status === "loaded",
                 folderPath: uri,
                 status: outcome.status,
-                updateConfirmed: outcome.updateConfirmed === true,
+                ...folderFreshness(folder, outcome),
                 ...(local && { localStore: true }),
                 ...(repair && { indexRebuilt: outcome.status === "loaded" }),
                 elapsedMs: Date.now() - started,

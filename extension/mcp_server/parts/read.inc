@@ -1,3 +1,13 @@
+            function thunderbirdMessageLink(id) {
+              if (typeof id !== "string" || id.length > 998 || id.startsWith("//") ||
+                  !/^[^<>@:\s\x00-\x1f\x7f]+@[^<>@:\s\x00-\x1f\x7f]+$/u.test(id)) return;
+              try {
+                const { MailUtils } = ChromeUtils.importESModule("resource:///modules/MailUtils.sys.mjs");
+                return MailUtils.constructMidUriSpec(id)
+                  .replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+              } catch { return undefined; }
+            }
+
             function getMessage(messageId, folderPath, saveAttachments, bodyFormat, rawSource, includeInlineImages, readRequest = {}) {
                   const deadline = readRequest.deadline ?? Date.now() + MESSAGE_READ_TIMEOUT_MS;
                   const toolName = readRequest.toolName || "getMessage";
@@ -456,6 +466,7 @@
                     const msgTags = getUserTags(msgHdr);
                     const baseResponse = {
                       id: msgHdr.messageId,
+                      messageLink: thunderbirdMessageLink(msgHdr.messageId),
                       subject: msgHdr.mime2DecodedSubject || msgHdr.subject,
                       author: msgHdr.mime2DecodedAuthor || msgHdr.author,
                       recipients: msgHdr.mime2DecodedRecipients || msgHdr.recipients,

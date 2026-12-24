@@ -1,0 +1,22 @@
+# Release notes
+
+## 0.4.0
+
+- Added account-scoped reviews for replies, follow-ups, commitments and daily briefings. Search now supports resumable pages and thread windows.
+- Added calendar conflict and absence indicators, meeting preparation, multi-person availability checks and session-local schedule comparisons.
+- Added reply-all and Reply-To previews, original attachment confirmation for forwarding, simple HTML and optional signatures. Inspect previews before submitting.
+- Revalidate the short-lived search index, expose folder freshness and include Thunderbird message links where available.
+- Added doctor, paired updates and rollback for installed packages. The CLI and XPI now derive their version from package.json.
+- Updated the bundled skill and added compatibility checks. A matching 0.4.0 XPI is required. Earlier CLIs need a manual paired upgrade.
+
+## 0.3.2
+
+- Added optional installation of the gzx-mail agent skill.
+
+## 0.3.1
+
+- Fixed reading verified offline Owl messages without relaxing encrypted-message protections.
+
+## 0.3.0
+
+- Added everyday tools, delivery checks and client setup.

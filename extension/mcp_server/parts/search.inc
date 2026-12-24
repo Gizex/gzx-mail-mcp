@@ -64,6 +64,10 @@
                 const result = getAccessibleFolder(folderPath);
                 if (result.error) return result;
                 folderFilterURI = result.folder.URI;
+                if (OWL_FOLDER_TYPES.has(result.folder.server?.type)) {
+                  scan.folderRefresh = { status: "cache", ...folderFreshness(result.folder, {}),
+                    warning: "Full-text search uses the local index. Exchange freshness is unknown." };
+                }
               }
 
               return new Promise((resolve) => {
@@ -329,15 +333,26 @@
               if (folderPath) {
                 const result = getAccessibleFolder(folderPath);
                 if (result.error) return result;
-                // Only the named, selectable IMAP folder waits. This consumes
-                // the search budget; descendants retain their background refresh.
+                // Only the named selectable folder waits. Subsequent Owl pages
+                // use the same local store, without issuing another update.
                 const folder = result.folder;
-                if (!indexedId && !searchTimeExpired(scan) && folder.server?.type === "imap" && !folder.isServer &&
+                const owl = OWL_FOLDER_TYPES.has(folder.server?.type);
+                const imap = folder.server?.type === "imap";
+                if (owl) {
+                  scan.folderRefresh = { status: "cache", ...folderFreshness(folder, {}),
+                    warning: "Local folder data. Exchange freshness is unknown." };
+                }
+                if (!indexedId && !searchTimeExpired(scan) && !folder.isServer &&
+                    (imap || (owl && !(offset > 0) && isToolEnabled("refreshFolder"))) &&
                     !(folder.flags & (Ci.nsMsgFolderFlags.Virtual | Ci.nsMsgFolderFlags.ImapNoselect))) {
                   const remaining = scan.deadline - Date.now();
                   if (remaining > 0) {
-                    scan.folderRefresh = await waitForFolderRefresh(folder, Math.min(SEARCH_SYNC_TIMEOUT_MS, remaining),
-                      { requireFreshUpdate: true });
+                    const outcome = await waitForFolderRefresh(folder, Math.min(owl ? 2000 : SEARCH_SYNC_TIMEOUT_MS, remaining),
+                      { requireFreshUpdate: imap });
+                    scan.folderRefresh = owl
+                      ? { status: outcome.status, ...folderFreshness(folder, outcome),
+                          warning: "Owl does not confirm server freshness. Results use the local folder." }
+                      : { ...outcome, ...folderFreshness(folder, outcome) };
                     if (scan.folderRefresh.updateConfirmed === true) syncedFolder = folder;
                   }
                 }

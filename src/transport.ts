@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { Refusal } from "./mail.js";
 import { request } from "node:http";
 import { readFile, lstat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
@@ -6,8 +8,9 @@ import { ToolSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import type { Call } from "./mail.js";
 
+export const version: string = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const connection = z.object({
-  product: z.literal("gzx-mail-mcp"), version: z.literal("0.3.2"),
+  product: z.literal("gzx-mail-mcp"), version: z.string().max(64),
   port: z.number().int().min(1024).max(65535), token: z.string().regex(/^[a-f0-9]{64}$/)
 });
 
@@ -17,7 +20,8 @@ async function rpc(method: string, params: unknown) {
   const stat = await lstat(path);
   if (!stat.isFile() || stat.size > 4096 || (process.platform !== "win32" &&
     (stat.uid !== process.getuid?.() || (stat.mode & 0o077)))) throw new Error("Unsafe connection file");
-  const {port, token} = connection.parse(JSON.parse(await readFile(path, "utf8")));
+  const {port, token, version: installed} = connection.parse(JSON.parse(await readFile(path, "utf8")));
+  if (installed !== version) throw new Refusal("GZX Mail XPI and MCP versions differ. Run gzx-mail-mcp doctor and install the matching pair.");
   const id = randomUUID();
   const body = Buffer.from(JSON.stringify({jsonrpc:"2.0", id, method, params}));
   if (body.length > 32 * 1024 * 1024) throw new Error("Request too large");

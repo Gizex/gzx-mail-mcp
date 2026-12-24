@@ -7,7 +7,11 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const usage = "gzx-mail-mcp setup [--profile PATH] [--client codex|cursor|claude|opencode] [--with-skill] [--apply] [--full] [--legacy-opencode]\ngzx-mail-mcp setup --skill-only [--apply]";
+const usage = `gzx-mail-mcp setup [--profile PATH] [--client codex|cursor|claude|opencode] [--with-skill] [--apply] [--full] [--legacy-opencode]
+gzx-mail-mcp setup --skill-only [--apply]
+gzx-mail-mcp doctor [--profile PATH] [--client codex|cursor|claude|opencode]
+gzx-mail-mcp update [--profile PATH] [--bundle DIR | --version X.Y.Z] [--with-skill] [--apply]
+gzx-mail-mcp rollback --backup DIR [--profile PATH] [--apply]`;
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const entry = fileURLToPath(new URL("./index.js", import.meta.url));
 const home = homedir();
@@ -210,12 +214,47 @@ function setup() {
   console.log("Installed. Start Thunderbird and restart the MCP client.");
 }
 
+async function maintain(command: string) {
+  const {values} = parseArgs({args: process.argv.slice(3), options: {
+    profile: {type: "string"}, help: {type: "boolean"},
+    client: {type: "string"}, backup: {type: "string"}, apply: {type: "boolean"},
+    bundle: {type: "string"}, version: {type: "string"}, "with-skill": {type: "boolean"}
+  }});
+  if (values.help) return console.log(usage);
+  const options = command === "doctor" ? ["client"] : command === "rollback" ?
+    ["backup","apply"] : ["bundle","version","apply","with-skill"];
+  if (Object.keys(values).some(k => k !== "profile" && !options.includes(k))) fail(usage);
+  const dirs = values.profile ? [resolve(values.profile)] : profiles();
+  if (dirs.length !== 1 || !statSync(dirs[0]).isDirectory()) fail("Select one Thunderbird profile with --profile PATH.");
+  const profile = dirs[0];
+  console.log("GZX Mail MCP", version, "Node", process.versions.node);
+  if (command === "doctor") {
+    const client = values.client ?? "codex";
+    const path = paths.get(client);
+    if (!path) fail(usage);
+    const {doctor} = await import("./doctor.js");
+    await doctor(diagnose(profile), client, path, entry);
+  } else {
+    const {upgrade, rollback} = await import("./upgrade.js");
+    if (command === "rollback") {
+      if (!values.backup) fail(usage);
+      rollback(profile, resolve(values.backup), !!values.apply);
+    } else {
+      if (values.bundle !== undefined && values.version !== undefined) fail(usage);
+      await upgrade(profile, values.bundle, values.version,
+        !!values["with-skill"], !!values.apply);
+    }
+  }
+}
+
 if (process.argv.length === 2) await import("./index.js");
 else if (process.argv[2] === "--help") console.log(usage);
 else {
   try {
-    if (process.argv[2] !== "setup") fail(usage);
-    setup();
+    const command = process.argv[2];
+    if (command === "setup") setup();
+    else if (["doctor", "update", "rollback"].includes(command)) await maintain(command);
+    else fail(usage);
   } catch (error) {
     console.error(error instanceof Error ? error.message : "Setup failed.");
     process.exitCode = 1;

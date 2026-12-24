@@ -45,7 +45,7 @@
                 const results = [];
                 const collect = (item, calendar) => {
                   if (!availability) return results.push(formatEvent(item, calendar));
-                  if (item.getProperty("STATUS") === "CANCELLED" || item.getProperty("TRANSP") === "TRANSPARENT" ||
+                  if (item.getProperty("STATUS") === "CANCELLED" || eventIsFree(item) ||
                       cal.itip.getInvitedAttendee(item, calendar)?.participationStatus === "DECLINED") return;
                   const start = Math.max(+startJs, calendarInstant(item.startDate));
                   const end = Math.min(+endJs, calendarInstant(item.endDate));

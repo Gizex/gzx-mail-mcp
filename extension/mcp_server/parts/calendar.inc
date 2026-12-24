@@ -649,6 +649,15 @@
               return null;
             }
 
+            function exchangeBusyStatus(item) {
+              return String(item.getProperty("X-MICROSOFT-CDO-BUSYSTATUS") || "").toUpperCase();
+            }
+
+            function eventIsFree(item) {
+              const status = exchangeBusyStatus(item);
+              return status !== "OOF" && status !== "OUTOFOFFICE" && item.getProperty("TRANSP") === "TRANSPARENT";
+            }
+
             function formatEvent(item, calendar) {
               const allDay = item.startDate ? item.startDate.isDate : false;
               // For all-day events, iCal DTEND is exclusive. Convert to inclusive
@@ -657,7 +666,7 @@
               if (allDay && item.endDate) {
                 try {
                   const raw = new Date(item.endDate.nativeTime / 1000);
-                  raw.setDate(raw.getDate() - 1);
+                  raw.setUTCDate(raw.getUTCDate() - 1);
                   endDateISO = raw.toISOString();
                 } catch { /* keep raw value */ }
               }
@@ -674,6 +683,8 @@
                 // when the event has no explicit status (iCal spec treats this
                 // as implicit -- Thunderbird renders it like confirmed).
                 status: (item.getProperty("STATUS") || "").toLowerCase(),
+                showAs: eventIsFree(item) ? "free" : "busy",
+                exchangeBusyStatus: exchangeBusyStatus(item),
                 categories: item.getCategories(),
                 onlineMeetingURL: item.getProperty("X-MICROSOFT-SKYPETEAMSMEETINGURL") || null,
                 allDay,

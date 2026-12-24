@@ -91,6 +91,7 @@
             // and syntax that libmime could interpret as protected content.
             function getDirectSendOriginal(msgHdr, checkAccess = () => {}, saveAsDraft = false) {
               const originalError = saveAsDraft ? DRAFT_ORIGINAL_ERROR : DIRECT_SEND_ORIGINAL_ERROR;
+              if (hasRecordedEncryption(msgHdr)) return Promise.resolve({ error: originalError });
               return new Promise(resolve => {
                 const deadline = Date.now() + DIRECT_SEND_PREFLIGHT_TIMEOUT_MS;
                 let settled = false;
@@ -154,7 +155,13 @@
                           settle({ error: originalError });
                           return;
                         }
-                        settle({ mime, quoted, deadline, rawBytes: raw.length });
+                        if (hasRecordedEncryption(msgHdr)) return settle({ error: originalError });
+                        const headers = parseRawMimeHeaders(findRawMimeHeaderBodySplit(raw).header);
+                        const hash = Cc["@mozilla.org/security/hash;1"].createInstance(Ci.nsICryptoHash);
+                        hash.init(hash.SHA256);
+                        hash.update(rawMimeBytesFromByteString(raw), raw.length);
+                        const sha256 = Array.from(hash.finish(false), c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+                        settle({ mime, quoted, deadline, rawBytes: raw.length, headers, sha256 });
                       } catch {
                         settle({ error: originalError });
                       }
@@ -927,7 +934,26 @@
               return { headers, counts };
             }
 
-            function prepareCompose(args) {
+            function quotedSizePlan(args, identity, useHtml, msgHdr, original, forward, added, customHeaders,
+                                    inherited = [], inheritedRawBytes = 0) {
+              return {
+                identity, useHtml,
+                body: buildDirectQuotedBody({ body: args.body, isHtml: args.isHtml, useHtml, identity,
+                  includeSignature: args.includeSignature, forward, msgHdr, originalBody: original.quoted.body }),
+                headers: [args.to || "", args.cc || "", args.bcc || "", msgHdr.messageId || "",
+                  msgHdr.subject || "", msgHdr.mime2DecodedSubject || "", msgHdr.author || "",
+                  msgHdr.mime2DecodedAuthor || "", msgHdr.recipients || "", msgHdr.mime2DecodedRecipients || "",
+                  msgHdr.ccList || "", ...customHeaderLines(customHeaders)],
+                attachments: [...added, ...inherited], inheritedRawBytes,
+              };
+            }
+
+            function checkAutomaticCopies(identity) {
+              if ((identity.doCc && identity.doCcList?.trim()) || (identity.doBcc && identity.doBccList?.trim()))
+                throw new Error("Automatic copies require review before direct sending");
+            }
+
+            function prepareCompose(args, quote) {
               const { body, isHtml, from, attachments, inlineImages, skipReview, includeSignature = true } = args;
               validateInlineImageMode(inlineImages, isHtml, skipReview);
               if (skipReview && isSkipReviewBlocked()) return { error: SKIP_REVIEW_BLOCK_ERROR };
@@ -937,6 +963,7 @@
               if (identityResult?.error) return identityResult;
               const identity = selected.identity;
               if (skipReview) {
+                checkAutomaticCopies(identity);
                 const error = getDirectSendIdentityError(identity);
                 if (error) return { error };
               }
@@ -951,7 +978,8 @@
                 skipReview ? includeSignature : false);
               const { descs, images } = inspectOutboundParts(attachments, inlineImages, preparedBody, { rewriteBody: true });
               const reviewSignature = { attachments: [], excluded: false };
-              const size = assessComposeSize({
+              const size = assessComposeSize(quote ? quotedSizePlan(args, identity, useHtml, quote.msgHdr,
+                quote.original, quote.forward, descs, customHeaders, quote.descs, quote.inheritedRawBytes) : {
                 identity, useHtml,
                 body: skipReview ? preparedBody : buildBodyWithSignature(body, identity, useHtml, isHtml, true, reviewSignature),
                 headers: [...Object.values(recipients.headers), args.subject || "", ...customHeaderLines(customHeaders)],
@@ -966,7 +994,7 @@
             }
             // END COMPOSE PREPARATION
 
-            function composeMail(args, { dryRun = false, validationErrors = [] } = {}) {
+            function composeMail(args, { dryRun = false, validationErrors = [], quote } = {}) {
               const report = {
                 wouldSucceed: false, blockers: [], warnings: [],
                 mode: args.skipReview ? "direct-send" : "review-window",
@@ -978,7 +1006,7 @@
               const refuse = error => dryRun ? { ...report, blockers: [error] } : { error };
               if (validationErrors.length) return { ...report, blockers: validationErrors };
               try {
-                const plan = prepareCompose(args);
+                const plan = prepareCompose(args, quote);
                 const { identity, accountKey, recipients, useHtml, format, descs, images, body, size, customHeaders } = plan;
                 if (identity) Object.assign(report, {
                   resolvedIdentity: { id: identity.key, email: identity.email, name: identity.fullName || null },
@@ -1021,7 +1049,76 @@
             }
 
             function dryRunCompose(args, validationErrors) {
+              if (!validationErrors?.length && (args.originalAction || args.originalFolderPath || args.originalMessageId)) {
+                return previewOriginal(args);
+              }
               return composeMail(args, { dryRun: true, validationErrors });
+            }
+
+            // Parse only the outer envelope of the fully classified original.
+            // Never use Bcc, MIME descendants, or quoted text as recipients.
+            function replyEnvelope(headers, all) {
+              function addresses(field, required = false) {
+                const rows = headers[field];
+                if (!rows && !required) return [];
+                if (rows?.length !== 1 || !rows[0].trim()) throw new Error("Ambiguous " + field);
+                const parsed = MailServices.headerParser.parseEncodedHeaderW(rows[0]);
+                if (!parsed.length || parsed.some(item => !item.email)) throw new Error("Invalid " + field);
+                return parsed.map(item => item.email);
+              }
+              const from = addresses("from", true);
+              const replyTo = addresses("reply-to");
+              if (from.length !== 1 || replyTo.length > 1) throw new Error("Expected a single reply destination");
+              const to = replyTo[0] || from[0];
+              const cc = [];
+              if (all) {
+                const seen = new Set([from[0].toLowerCase(), to.toLowerCase()]);
+                for (const account of getAccessibleAccounts()) {
+                  for (const identity of account.identities) seen.add(identity.email.toLowerCase());
+                }
+                for (const email of [...addresses("to"), ...addresses("cc")]) {
+                  if (!seen.has(email.toLowerCase())) cc.push(email);
+                  seen.add(email.toLowerCase());
+                }
+              }
+              return { author: from[0], to, cc };
+            }
+
+            async function previewOriginal(args) {
+              const { originalAction, originalMessageId, originalFolderPath } = args;
+              const fail = reason => ({ wouldSucceed: false, blockers: [reason] });
+              if (!["reply", "replyAll", "forward"].includes(originalAction) ||
+                  !originalMessageId || !originalFolderPath || !args.skipReview) return fail("Invalid original");
+              const forward = originalAction === "forward";
+              const tool = forward ? "forwardMessage" : "replyToMessage";
+              try {
+                const found = await findMessage(originalMessageId, originalFolderPath);
+                if (found.error || found.msgHdr.messageId !== originalMessageId) return fail("Original unavailable");
+                const check = () => {
+                  for (const name of [tool, "getMessage", "dryRunCompose"]) {
+                    const error = getMessageReadAccessError(name, found.location);
+                    if (error) throw new Error(error);
+                  }
+                };
+                check();
+                const original = await getDirectSendOriginal(found.msgHdr, check);
+                if (original.error) return fail(original.error);
+                check();
+                const details = { action: originalAction, sha256: original.sha256, attachments: [] };
+                const quote = { msgHdr: found.msgHdr, original, forward };
+                if (forward) {
+                  if (original.quoted.raw && rawMessageHasForwardableParts(original.quoted.raw)) return fail("Signed parts unavailable");
+                  Object.assign(quote, getForwardAttachmentDescs(original));
+                  details.attachments = quote.descs.map(({ name, size }) => ({ name, size: size ?? null }));
+                } else {
+                  Object.assign(details, replyEnvelope(original.headers, originalAction === "replyAll"));
+                  args = { ...args, to: details.to, cc: details.cc.join(", ") };
+                }
+                const report = composeMail(args, { dryRun: true, quote });
+                return report.wouldSucceed ? { ...report, original: details } : report;
+              } catch {
+                return fail("Cannot verify original, recipients or attachments");
+              }
             }
 
             // BEGIN DRAFT HELPERS
@@ -1831,7 +1928,7 @@
              * to Drafts and closes the window instead of leaving it open.
              */
 	            // BEGIN REPLY TOOL
-	            async function replyToMessage(messageId, folderPath, body, replyAll, isHtml, to, cc, bcc, from, attachments, skipReview, saveAsDraft, includeSignature, headers, inlineImages) {
+	            async function replyToMessage(messageId, folderPath, body, replyAll, isHtml, to, cc, bcc, from, attachments, skipReview, saveAsDraft, includeSignature, headers, inlineImages, expectedOriginalSha256) {
 	              try {
 	                const hasInlineImages = validateInlineImageMode(inlineImages, isHtml, skipReview);
 	                if (skipReview && saveAsDraft) {
@@ -1866,6 +1963,8 @@
 	                const checkOriginalAccess = () => {
                       const error = getMessageReadAccessError("replyToMessage", found.location);
                       if (error) throw new Error(error);
+                      if (skipReview && !isToolEnabled("getMessage")) throw new Error("Message reads disabled");
+                      if (skipReview) checkAutomaticCopies(selectedIdentity.identity);
                       if (saveAsDraft && !isToolEnabled("saveDraft")) throw new Error("saveAsDraft requires the saveDraft tool to be enabled");
                       if (skipReview) {
                         if (isSkipReviewBlocked()) throw new Error("User preference blocks skipReview. Retry with skipReview: false.");
@@ -1876,6 +1975,8 @@
                     checkOriginalAccess();
 	                const directOriginal = skipReview || saveAsDraft ? await getDirectSendOriginal(msgHdr, checkOriginalAccess, saveAsDraft) : null;
 	                if (directOriginal?.error) return directOriginal;
+                if (expectedOriginalSha256 !== undefined && expectedOriginalSha256 !== directOriginal?.sha256)
+                  return { error: "Original message changed after preview" };
                     if (directOriginal) checkOriginalAccess();
 	                if (skipReview) {
 	                  // MIME reading can yield to preference changes. Recheck before allocation.
@@ -1895,20 +1996,9 @@
 	                let sizePlan;
 	                if (skipReview) {
 	                  preparedAccountKey = getComposeAccountKey(selectedIdentity.identity);
-	                  const preparedBody = buildDirectQuotedBody({
-	                    body, isHtml, useHtml, identity, includeSignature, forward: false, msgHdr,
-	                    originalBody: directOriginal.quoted.body,
-	                  });
-	                  sizePlan = {
-	                    identity: selectedIdentity.identity, useHtml,
-	                    body: preparedBody,
-	                    headers: [to || "", cc || "", bcc || "", msgHdr.messageId || "",
-	                      msgHdr.subject || "", msgHdr.mime2DecodedSubject || "", msgHdr.author || "",
-	                      msgHdr.mime2DecodedAuthor || "", msgHdr.recipients || "", msgHdr.mime2DecodedRecipients || "", msgHdr.ccList || "",
-	                      ...customHeaderLines(customHeaders)],
-	                    attachments: inspectedDescs,
-	                  };
-	                  const size = assessComposeSize(sizePlan);
+	                  sizePlan = quotedSizePlan({ body, isHtml, includeSignature, to, cc, bcc },
+                    identity, useHtml, msgHdr, directOriginal, false, inspectedDescs, customHeaders);
+                  const size = assessComposeSize(sizePlan);
 	                  if (size.warning) return { error: size.warning };
 	                }
 	                const fileDescs = skipReview ? inspectedDescs : materializeAttachmentDescs(inspectedDescs);
@@ -2088,7 +2178,7 @@
               return { descs, inheritedRawBytes };
             }
 
-            async function forwardMessage(messageId, folderPath, to, body, isHtml, cc, bcc, from, attachments, skipReview, includeSignature, headers) {
+            async function forwardMessage(messageId, folderPath, to, body, isHtml, cc, bcc, from, attachments, skipReview, includeSignature, headers, expectedOriginalAttachments, expectedOriginalSha256) {
               try {
                 if (skipReview && isSkipReviewBlocked()) {
                   return { error: "User preference blocks skipReview. Retry with skipReview: false (or omitted) to open the review window instead." };
@@ -2114,6 +2204,8 @@
                 const checkOriginalAccess = () => {
                   const error = getMessageReadAccessError("forwardMessage", found.location);
                   if (error) throw new Error(error);
+                  if (skipReview && !isToolEnabled("getMessage")) throw new Error("Message reads disabled");
+                  if (skipReview) checkAutomaticCopies(selectedIdentity.identity);
                   if (skipReview) {
                     if (isSkipReviewBlocked()) throw new Error("User preference blocks skipReview. Retry with skipReview: false.");
                     const identityError = getDirectSendIdentityError(selectedIdentity.identity);
@@ -2123,6 +2215,8 @@
                 checkOriginalAccess();
                 const directOriginal = skipReview ? await getDirectSendOriginal(msgHdr, checkOriginalAccess) : null;
                 if (directOriginal?.error) return directOriginal;
+                if (expectedOriginalSha256 !== undefined && expectedOriginalSha256 !== directOriginal?.sha256)
+                  return { error: "Original message changed after preview" };
                 if (directOriginal) checkOriginalAccess();
                 // Withheld clear-signed parts have no safe message-part URLs.
                 if (directOriginal?.quoted.raw && rawMessageHasForwardableParts(directOriginal.quoted.raw)) {
@@ -2144,20 +2238,12 @@
                 if (skipReview) {
                   preparedAccountKey = getComposeAccountKey(selectedIdentity.identity);
                   ({ descs: originalDescs, inheritedRawBytes } = getForwardAttachmentDescs(directOriginal));
-                  const preparedBody = buildDirectQuotedBody({
-                    body, isHtml, useHtml, identity, includeSignature, forward: true, msgHdr,
-                    originalBody: directOriginal.quoted.body,
-                  });
-                  sizePlan = {
-                    identity: selectedIdentity.identity, useHtml,
-                    body: preparedBody,
-                    headers: [to || "", cc || "", bcc || "", msgHdr.messageId || "",
-                      msgHdr.subject || "", msgHdr.mime2DecodedSubject || "", msgHdr.author || "",
-                      msgHdr.mime2DecodedAuthor || "", msgHdr.recipients || "", msgHdr.mime2DecodedRecipients || "", msgHdr.ccList || "",
-                      ...customHeaderLines(customHeaders)],
-                    attachments: [...fileDescs, ...originalDescs],
-                    ...(inheritedRawBytes ? { inheritedRawBytes } : {}),
-                  };
+                  if (expectedOriginalAttachments !== undefined &&
+                      JSON.stringify(expectedOriginalAttachments) !== JSON.stringify(originalDescs.map(d => d.name))) {
+                    return { error: "Original attachments changed after preview" };
+                  }
+                  sizePlan = quotedSizePlan({ body, isHtml, includeSignature, to, cc, bcc },
+                    identity, useHtml, msgHdr, directOriginal, true, fileDescs, customHeaders, originalDescs, inheritedRawBytes);
                   const size = assessComposeSize(sizePlan);
                   if (size.warning) return { error: size.warning };
                 }

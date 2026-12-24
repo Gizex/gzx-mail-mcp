@@ -1,3 +1,4 @@
+import { version } from "../dist/transport.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
@@ -24,7 +25,7 @@ test("stdio negotiates, hides send by default and redacts upstream errors",async
   });
   await new Promise(done=>server.listen(0,"127.0.0.1",done));
   t.after(async ()=>{ server.close(); await rm(dir,{recursive:true,force:true}); });
-  await writeFile(file,JSON.stringify({product:"gzx-mail-mcp",version:"0.3.2",port:server.address().port,token}),{mode:0o600});
+  await writeFile(file,JSON.stringify({product:"gzx-mail-mcp",version,port:server.address().port,token}),{mode:0o600});
   t.after(()=>client.close());
   await client.connect(new StdioClientTransport({command:process.execPath,args:["dist/index.js"],
     env:{GZX_CONNECTION_FILE:file,GZX_ALLOW_SEND:"0"}}));
@@ -39,4 +40,9 @@ test("stdio negotiates, hides send by default and redacts upstream errors",async
   const error = await client.callTool({name:"mail_index",arguments:{accountId:"work",query:"Test"}});
   assert.equal(error.isError,true);
   assert.doesNotMatch(JSON.stringify(error),/secret-fake/);
+  await writeFile(file,JSON.stringify({product:"gzx-mail-mcp",version:"0.0.1",port:server.address().port,token}));
+  const mismatch = await client.callTool({name:"mail_health",arguments:{}});
+  assert.equal(mismatch.isError, true);
+  assert.match(mismatch.content[0].text, /versions differ/);
+  assert.ok(!JSON.stringify(mismatch).includes(token));
 });

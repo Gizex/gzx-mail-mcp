@@ -48,7 +48,7 @@ const MCP_SUPPORTED_PROTOCOL_VERSIONS = new Set([
 const MCP_LATEST_PROTOCOL_VERSION = "2025-11-25";
 
 // Bridged into serverInfo.version on initialize. Resolved lazily from the
-// extension manifest so a single bump in extension/manifest.json propagates here.
+// packaged manifest generated from package.json.
 let _cachedExtVersion = null;
 function isListenAllEnabled() {
   try { return Services.prefs.getBoolPref(PREF_LISTEN_ALL, false); } catch { return false; }
@@ -3731,9 +3731,9 @@ var mcpServer = class extends ExtensionCommon.ExtensionAPI {
                 case "updateDraft":
                   return await updateDraft(args.messageId, args.folderPath, args);
                 case "replyToMessage":
-                  return await replyToMessage(args.messageId, args.folderPath, args.body, args.replyAll, args.isHtml, args.to, args.cc, args.bcc, args.from, args.attachments, args.skipReview, args.saveAsDraft, args.includeSignature, args.headers, args.inlineImages);
+                  return await replyToMessage(args.messageId, args.folderPath, args.body, args.replyAll, args.isHtml, args.to, args.cc, args.bcc, args.from, args.attachments, args.skipReview, args.saveAsDraft, args.includeSignature, args.headers, args.inlineImages, args.expectedOriginalSha256);
                 case "forwardMessage":
-                  return await forwardMessage(args.messageId, args.folderPath, args.to, args.body, args.isHtml, args.cc, args.bcc, args.from, args.attachments, args.skipReview, args.includeSignature, args.headers);
+                  return await forwardMessage(args.messageId, args.folderPath, args.to, args.body, args.isHtml, args.cc, args.bcc, args.from, args.attachments, args.skipReview, args.includeSignature, args.headers, args.expectedOriginalAttachments, args.expectedOriginalSha256);
                 case "getRecentMessages":
                   return getRecentMessages(args.folderPath, args.daysBack, args.maxResults, args.offset, args.unreadOnly, args.flaggedOnly, args.includeSubfolders, args.fullRecipients);
                 case "displayMessage":

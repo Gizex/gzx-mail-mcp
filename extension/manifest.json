@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "GZX Mail",
-  "version": "0.3.2",
+  "version": "0.0.0",
   "description": "Local headless mail, calendar and Owl workflows for GZX Mail MCP",
   "browser_specific_settings": {
     "gecko": {
