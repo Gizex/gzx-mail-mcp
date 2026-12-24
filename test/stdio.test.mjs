@@ -24,7 +24,7 @@ test("stdio negotiates, hides send by default and redacts upstream errors",async
   });
   await new Promise(done=>server.listen(0,"127.0.0.1",done));
   t.after(async ()=>{ server.close(); await rm(dir,{recursive:true,force:true}); });
-  await writeFile(file,JSON.stringify({product:"gzx-mail-mcp",version:"0.3.1",port:server.address().port,token}),{mode:0o600});
+  await writeFile(file,JSON.stringify({product:"gzx-mail-mcp",version:"0.3.2",port:server.address().port,token}),{mode:0o600});
   t.after(()=>client.close());
   await client.connect(new StdioClientTransport({command:process.execPath,args:["dist/index.js"],
     env:{GZX_CONNECTION_FILE:file,GZX_ALLOW_SEND:"0"}}));

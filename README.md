@@ -6,19 +6,44 @@ Exchange uses your existing Owl session. No other MCP server is required.
 
 ## Get started
 
-Download the [matching XPI and Node package](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.3.1).
+Download the [matching XPI and Node package](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.3.2).
 Install the XPI in Thunderbird after reviewing its privileged Experiment access.
 Keep Thunderbird running. With Node 22.18+ in a stable directory, run
 
 ```sh
-npm install --ignore-scripts ./gzx-mail-mcp-0.3.1.tgz
-npx --no-install gzx-mail-mcp setup --client codex
+npm install --ignore-scripts ./gzx-mail-mcp-0.3.2.tgz
+npx --no-install gzx-mail-mcp setup --client codex --with-skill
 ```
 
-Review the preview, then repeat with `--apply` to create the client entry.
-Existing GZX entries are preserved. For a checkout use `npm ci --ignore-scripts`,
+Review the preview, then install the read-only MCP entry and the optional agent skill.
+
+```sh
+npx --no-install gzx-mail-mcp setup --client codex --with-skill --apply
+```
+
+Omit `--with-skill` from both commands for MCP only. Existing GZX entries
+are preserved. For a checkout use `npm ci --ignore-scripts`,
 `npm test`, `python scripts/package.py` and `node dist/setup.js setup`.
 See [setup and rollback](docs/setup.md) and [optional document worker](docs/documents.md).
+
+## Agent skill
+
+The Node package includes [gzx-mail](skills/gzx-mail/SKILL.md), a Russian-language
+skill for reviewing conversations, tracking commitments, checking delivery and
+planning meetings. It installs in `~/.agents/skills/gzx-mail`. Use a client that
+discovers this directory. Installing the skill grants no extra mail permissions.
+
+Already configured the server? From the directory containing the installed
+0.3.2 package, add just the skill without changing the server entry or profile.
+
+```sh
+npx --no-install gzx-mail-mcp setup --skill-only
+npx --no-install gzx-mail-mcp setup --skill-only --apply
+```
+
+Restart your agent and try `$gzx-mail Разбери рабочую почту за неделю и проверь календарь на завтра`.
+Setup skips existing skill paths. See [updates and removal](docs/setup.md#agent-skill)
+and the [optional read-only Codex helper](skills/gzx-mail/references/read.md).
 
 ## Everyday mode
 

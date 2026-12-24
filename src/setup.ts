@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
+import { closeSync, openSync, rmdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const usage = "gzx-mail-mcp setup [--profile PATH] [--client codex|cursor|claude|opencode] [--apply] [--full] [--legacy-opencode]";
+const usage = "gzx-mail-mcp setup [--profile PATH] [--client codex|cursor|claude|opencode] [--with-skill] [--apply] [--full] [--legacy-opencode]\ngzx-mail-mcp setup --skill-only [--apply]";
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const entry = fileURLToPath(new URL("./index.js", import.meta.url));
 const home = homedir();
@@ -130,14 +131,59 @@ function install(client: string, path: string, addition: string) {
   } catch (error) { unlinkSync(tmp); throw error; }
 }
 
+function withSkill(apply: boolean, configure: () => void) {
+  const target = join(home, ".agents", "skills", "gzx-mail");
+  console.log("Skill", target);
+  if (lstatSync(target, {throwIfNoEntry: false})) {
+    console.log("Skill path already exists. Leaving it unchanged.");
+    return configure();
+  }
+  const files = ["references/read.md", "scripts/read_mcp.py", "SKILL.md"].map(name => ({
+    path: join(target, name), data: readFileSync(new URL("../skills/gzx-mail/" + name, import.meta.url))
+  }));
+  if (!apply) return console.log("Preview only. Add --apply to write.");
+  mkdirSync(dirname(target), {recursive: true, mode: 0o700});
+  mkdirSync(target, {mode: 0o700});
+  const undo = [() => rmdirSync(target)];
+  try {
+    for (const dir of ["references", "scripts"]) {
+      const path = join(target, dir);
+      mkdirSync(path, {mode: 0o700});
+      undo.unshift(() => rmdirSync(path));
+    }
+    for (const {path, data} of files) {
+      const fd = openSync(path, "wx", 0o600);
+      let complete = false;
+      undo.unshift(() => {
+        if (!complete || readFileSync(path).equals(data)) unlinkSync(path);
+      });
+      try { writeFileSync(fd, data); complete = true; }
+      finally { closeSync(fd); }
+    }
+    configure();
+  } catch (error) {
+    for (const rollback of undo) {
+      try { rollback(); } catch { console.error("Check incomplete skill installation:", target); }
+    }
+    throw error;
+  }
+  console.log("Installed gzx-mail skill. Restart your agent to refresh skills.");
+}
+
 function setup() {
   const {values} = parseArgs({args: process.argv.slice(3), options: {
     profile: {type: "string"}, client: {type: "string"}, apply: {type: "boolean"},
+    "with-skill": {type: "boolean"}, "skill-only": {type: "boolean"},
     full: {type: "boolean"}, "legacy-opencode": {type: "boolean"}, help: {type: "boolean"}
   }});
   if (values.help) return console.log(usage);
   const {client, profile, apply, full} = values;
   const legacy = values["legacy-opencode"];
+  if (values["skill-only"]) {
+    if (client !== undefined || profile !== undefined || full || legacy || values["with-skill"]) fail(usage);
+    return withSkill(!!apply, () => {});
+  }
+  if (values["with-skill"] && !client) fail(usage);
   if ((client !== undefined && !paths.has(client)) || (!client && (apply || full)) ||
       (legacy && client !== "opencode")) fail(usage);
   console.log("GZX Mail MCP", version, "\nInstall only a reviewed privileged XPI via Thunderbird > Add-ons > gear > Install Add-on From File.");
@@ -154,10 +200,13 @@ function setup() {
   const path = paths.get(client)!;
   const addition = snippet(client, connections[0], !!full, !!legacy);
   console.log("Target", path, "\n" + addition);
-  if (!apply) return console.log("Preview only. Add --apply to write.");
-  if (client === "opencode" && (existsSync(path + "c") || process.env.OPENCODE_CONFIG))
+  if (!apply && !values["with-skill"]) return console.log("Preview only. Add --apply to write.");
+  if (apply && client === "opencode" && (existsSync(path + "c") || process.env.OPENCODE_CONFIG))
     fail("Custom or JSONC OpenCode config found. Merge manually.");
-  install(client, path, addition);
+  const configure = () => { if (apply) install(client, path, addition); };
+  if (values["with-skill"]) withSkill(!!apply, configure);
+  else configure();
+  if (!apply) return;
   console.log("Installed. Start Thunderbird and restart the MCP client.");
 }
 

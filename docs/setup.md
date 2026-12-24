@@ -71,3 +71,24 @@ Restart the client with Thunderbird running. Check `tools/list` for the
 expected extension tools and try `listAccounts`. If only local helpers appear,
 verify the selected profile, active XPI version and connection file, then
 restart the client. Never paste the file contents into a support request.
+
+## Agent skill
+
+Add `--with-skill` to both preview and apply commands to copy the bundled
+skill into the current user's shared `~/.agents/skills/gzx-mail` directory.
+The destination is independent of `CODEX_HOME` and the chosen MCP client.
+Clients without shared skill discovery can still use the MCP server.
+
+For an existing server use `gzx-mail-mcp setup --skill-only`, then repeat
+with `--apply`. This standalone mode needs no Thunderbird profile and never
+changes the client entry. You can also run `node dist/setup.js setup --skill-only`
+from a built checkout. The optional read helper requires Python 3.11+ and a
+trusted, enabled Codex stdio entry named `gzx_mail`. Normal MCP calls do not
+require this helper.
+
+Setup skips an existing destination, including a symlink or junction. To update,
+review local edits, move your previous skill outside the skills directory and
+run the standalone command again with `--apply`. For a linked installation,
+update the managed source instead. To uninstall, move only the installed
+`gzx-mail` directory out of the skills directory. Restore any previous copy
+and restart the agent. MCP configuration and Thunderbird remain unchanged.

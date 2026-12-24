@@ -42,6 +42,52 @@ function fixture(t) {
   return {home, profile, root, connection, run};
 }
 
+test("combined setup previews, copies the bundled skill and leaves access read-only", t => {
+  const {home, run} = fixture(t);
+  const args = ["--client", "codex", "--with-skill"];
+  const skill = join(home, ".agents/skills/gzx-mail");
+  const config = join(home, "config.toml");
+  const preview = run(...args);
+  assert.equal(preview.status, 0);
+  assert.ok(preview.stdout.includes(skill));
+  assert.ok(!existsSync(skill) && !existsSync(config));
+  const applied = run(...args, "--apply");
+  assert.equal(applied.status, 0, applied.stderr);
+  for (const f of ["SKILL.md", "references/read.md", "scripts/read_mcp.py"])
+    assert.deepEqual(readFileSync(join(skill, f)), readFileSync(join("skills/gzx-mail", f)));
+  assert.match(readFileSync(config, "utf8"), /GZX_ALLOW_SEND = "0"/);
+});
+
+test("skill-only works without profiles and preserves local edits", t => {
+  const {home, root, run} = fixture(t);
+  writeFileSync(join(root, "profiles.ini"), "");
+  const file = join(home, ".agents/skills/gzx-mail/SKILL.md");
+  assert.equal(run("--skill-only").status, 0);
+  assert.ok(!existsSync(file));
+  const args = ["--skill-only", "--apply"];
+  assert.equal(run(...args, "--full").status, 1);
+  assert.equal(run(...args).status, 0);
+  writeFileSync(file, "custom");
+  assert.equal(run(...args).status, 0);
+  assert.equal(readFileSync(file, "utf8"), "custom");
+  assert.ok(!existsSync(join(home, "config.toml")));
+});
+
+test("a config conflict rolls back only a new skill", t => {
+  const {home, run} = fixture(t);
+  const config = join(home, "config.toml");
+  const skill = join(home, ".agents/skills/gzx-mail");
+  writeFileSync(config, "[mcp_servers.gzx_mail]");
+  const args = ["--client", "codex", "--with-skill", "--apply"];
+  assert.equal(run(...args).status, 1);
+  assert.ok(!existsSync(skill));
+  mkdirSync(skill);
+  writeFileSync(join(skill, "custom"), "keep");
+  assert.equal(run(...args).status, 1);
+  assert.equal(readFileSync(join(skill, "custom"), "utf8"), "keep");
+  assert.equal(readFileSync(config, "utf8"), "[mcp_servers.gzx_mail]");
+});
+
 test("diagnostics and preview are offline, multiple profiles require explicit selection", t => {
   const {home, profile, root, run} = fixture(t);
   const preview = run("--client", "codex");
