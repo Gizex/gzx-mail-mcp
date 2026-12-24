@@ -43,8 +43,18 @@ export async function prepare(call: Call, input: z.infer<typeof mail>) {
 
 export async function dispatch(call: Call, input: z.infer<typeof send>, dir: string) {
   const args = await prepare(call, input);
+  await reserve(input.requestId, dir);
+  try {
+    const result = await call("sendMail", args);
+    if (z.object({success: z.literal(true), message: z.literal("Message sent"), error: z.undefined().optional()}).safeParse(result).success)
+      return {status: "submitted", deliveryVerified: false, requestId: input.requestId};
+  } catch { /* A transport error may happen after submission. */ }
+  throw new Refusal("Outcome unknown. Do not resend. Check Sent, Outbox and recipient.");
+}
+
+export async function reserve(requestId: string, dir: string) {
   await mkdir(dir, {recursive: true, mode: 0o700});
-  const key = createHash("sha256").update(input.requestId.toLowerCase()).digest("hex");
+  const key = createHash("sha256").update(requestId.toLowerCase()).digest("hex");
   // Reserve before crossing the mutation boundary, even across local clients.
   try {
     const handle = await open(join(dir, key), "wx", 0o600);
@@ -52,10 +62,4 @@ export async function dispatch(call: Call, input: z.infer<typeof send>, dir: str
   } catch {
     throw new Refusal("Duplicate request or unavailable ledger. Check Sent before retrying.");
   }
-  try {
-    const result = await call("sendMail", args);
-    if (z.object({success: z.literal(true), message: z.literal("Message sent"), error: z.undefined().optional()}).safeParse(result).success)
-      return {status: "submitted", deliveryVerified: false, requestId: input.requestId};
-  } catch { /* A transport error may happen after submission. */ }
-  throw new Refusal("Outcome unknown. Do not resend. Check Sent, Outbox and recipient.");
 }

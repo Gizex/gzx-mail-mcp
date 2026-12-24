@@ -1,0 +1,46 @@
+{
+  "manifest_version": 2,
+  "name": "GZX Mail",
+  "version": "0.2.0",
+  "description": "Local headless mail, calendar and Owl workflows for GZX Mail MCP",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "gzx-mail@gizex.github.io",
+      "strict_min_version": "162.0",
+      "strict_max_version": "162.*"
+    }
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "experiment_apis": {
+    "mcpServer": {
+      "schema": "mcp_server/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "mcpServer"
+          ]
+        ],
+        "script": "mcp_server/api.js"
+      }
+    }
+  },
+  "options_ui": {
+    "page": "options.html"
+  },
+  "permissions": [
+    "accountsRead",
+    "addressBooks",
+    "messagesRead",
+    "messagesMove",
+    "accountsFolders",
+    "compose"
+  ],
+  "web_accessible_resources": []
+}

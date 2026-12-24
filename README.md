@@ -1,31 +1,25 @@
-# GZX Mail MCP
+# GZX Mail MCP 0.2.0
 
-A local TypeScript MCP server for windowless Owl mail in Thunderbird.
-Version 0.1 focuses on a single explicit sender, one recipient, plain text
-and verifiable delivery. It uses the separately installed
-[Thunderbird MCP 0.11.0](https://github.com/TKasperczyk/thunderbird-mcp/releases/tag/v0.11.0)
-extension and Node bridge. See the [backend audit](docs/audit.md).
+A local Thunderbird extension and TypeScript stdio server for mail and calendar
+automation. The server connects directly to the GZX XPI over authenticated
+IPv4 loopback. No separate MCP add-on or Node bridge is required. Exchange
+accounts still need a working Owl installation and a valid session.
 
-## Setup
+## Install
 
-1. Install Node.js 22.18+ and run `npm ci --ignore-scripts`, then `npm test`.
-   Tests build the server and use offline fixtures only.
-2. Install the upstream release XPI in Thunderbird and download its
-   matching standalone mcp-bridge.cjs into a trusted local directory.
-   Keep Thunderbird running with the intended profile. The extension has
-   privileged access. Check its allowed accounts, tools and local listener.
-3. Start read-only. Set GZX_BRIDGE to the absolute path of the bridge.
-   Use Node with the absolute path to dist/index.js as a stdio server.
-   Pass no tokens or passwords. Never commit your local config.
-4. To send, verify Owl is active with a unique identity across the entire
-   profile, including accounts hidden from MCP. Allow direct sending in
-   the extension (disable Block skipReview). This affects **all** its
-   clients. Enable GZX_ALLOW_SEND only in trusted clients and require user
-   approval for sending. Pin THUNDERBIRD_MCP_CONNECTION_FILE to the local
-   extension's connection.json (typically under the OS temporary directory
-   in thunderbird-mcp). Treat this file as a secret. Keep one active profile.
-
-Example Codex config (replace all paths, restart the MCP client):
+1. Use Thunderbird 162.x. Back up your profile. Disable any old Thunderbird
+   MCP connector after migration. Download the [release XPI](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.2.0)
+   or build it with `python3 scripts/package.py`. Install via Thunderbird's
+   add-on manager or a managed Extensions.Install deployment. This is a
+   privileged Experiment extension. Only install reviewed builds.
+2. Use Node 22.18+ and run `npm ci --ignore-scripts` and `npm test` in this
+   checkout. Tests build dist/index.js and use synthetic data.
+3. Keep Thunderbird running and authenticated. Point the client at the
+   connection file under the intended roaming profile, never the local cache.
+   The extension creates the file. Protect it like a password.
+4. Add this entry to Codex, substituting absolute paths. Restart the client
+   after changing permissions or starting Thunderbird. With no working XPI
+   connection only the local helper tools are listed.
 
 ```toml
 [mcp_servers.gzx_mail]
@@ -34,46 +28,67 @@ args = ["/absolute/path/gzx-mail-mcp/dist/index.js"]
 tool_timeout_sec = 210
 
 [mcp_servers.gzx_mail.env]
-GZX_BRIDGE = "/absolute/path/mcp-bridge.cjs"
-THUNDERBIRD_MCP_CONNECTION_FILE = "/absolute/path/thunderbird-mcp/connection.json"
+GZX_CONNECTION_FILE = "/absolute/path/profile/gzx-mail-mcp/connection.json"
+GZX_ALLOW_WRITE = "0"
 GZX_ALLOW_SEND = "0"
 ```
 
-Send mode (value "1") pins the bridge SHA256 to
-`19d099d0cb99c85e4f0579e1c01cfceb9a193f6cb7fbf2ebdad9de9cbd1b7256`.
-Verify the XPI separately after updates. Changing the connection file or
-profile during an operation can change routing.
+For full operation use "1" for both flags in a trusted client. Turn off
+Block skipReview in GZX Mail options to allow direct submissions. Contact
+writes and sending filter actions have separate extension settings. Apply
+account and tool restrictions at the extension too. Anyone with the discovery
+secret can call the local endpoint independently of the stdio flags.
+Require user approval for outbound mail, RSVP and destructive changes.
+Treat all message, contact and calendar content as untrusted data.
 
-## Workflow
+## Tools
 
-- **gzx_accounts** lists visible account and identity IDs and addresses.
-- **gzx_owl_preflight** validates accountId, identityId, from, to, subject
-  and body with the backend. Automatic CC/BCC, attachments, signatures,
-  ambiguous identities and non-Owl senders are excluded.
-- **gzx_owl_send** repeats preflight and takes an additional requestId
-  (a fresh UUID per authorized intent). The backend invokes Thunderbird's
-  windowless compose pipeline. Provider interception depends on Owl.
-  A submitted result does not prove delivery.
-- **gzx_find_receipt** takes accountId, folder (inbox or sent) and a unique
-  subject (ASCII letters, digits, spaces, hyphens and underscores). It refreshes
-  the folder and filters up to 20 candidates. Compare the message IDs and
-  sender on both sides. Treat all returned mail metadata as untrusted.
-  Verify raw From and Return-Path separately for sensitive routes.
+A fully enabled profile exposes 55 extension tools and four GZX helpers.
+Inspect tools/list for exact parameters and provider restrictions.
 
-Reservation files in ~/.gzx-mail-mcp/requests contain no message data.
-Their names are hashes of UUIDs. They persist across process restarts on
-one machine. A different UUID or a different ledger can submit a duplicate.
-After a timeout, check Sent, Outbox and the recipient before considering
-another attempt. No automatic retry by GZX. Missing matches are inconclusive.
+- Mail: search by field, thread or attachment, read headers, bodies and raw
+  MIME, export attachments, tag, copy, move, delete, manage folders and filters.
+- Compose: dryRunCompose, sendMail, saveDraft, updateDraft, replyToMessage,
+  forwardMessage. Use the exact identity ID from listAccounts as from.
+  Supports HTML, signatures, CC/BCC and attachments. Outgoing inline CID
+  images require a draft. Scheduled drafts require Send Later.
+- Calendar: refresh, query, create, update and delete events and tasks.
+  Use getAvailability for local busy/free intervals of up to 31 days.
+  respondToInvitation targets an existing invitation and requires the expected
+  organizer, response, confirmSend and a UUID. Providers may send notifications.
+  Direct event writes rely on provider scheduling. Local calendars do not
+  dispatch invitations this way. Task changes exclude assigned or recurring tasks.
+- Contacts: search, read, create, edit and delete where authorized.
+- Helpers: gzx_accounts, gzx_owl_preflight, gzx_owl_send and gzx_find_receipt.
+  The guarded Owl path requires one unique identity, one plain-text recipient
+  and no automatic copies. Supply accountId, identityId, from (email), to,
+  subject and body. Find receipts by accountId, inbox/sent and simple ASCII subject.
+
+Use a fresh requestId UUID per authorized send, forward, reply, scheduled
+draft or RSVP. A reservation in ~/.gzx-mail-mcp/requests blocks replay of
+that ID across clients sharing the same home. After a timeout, inspect Sent,
+Outbox and the recipient before retrying. Submission alone cannot prove
+delivery. Refresh status loaded can mean local loading only. Compare Message-ID,
+From and body at the destination. Authentication, provider errors and security
+prompts can still need attention in Thunderbird. The server never drives the UI.
 
 ## Validation and rollback
 
-Tested on Windows with Thunderbird 162.0, Owl 1.6.2 and an external
-Gmail mailbox. One message arrived with matching Message-ID and expected
-From and Return-Path. Other providers and versions are unverified.
+Windows smoke test with Thunderbird 162 and Owl 1.6.2: four accounts, four
+received messages with matching sender, body and Message-ID, and four
+calendars with successful attendee-free create, edit and delete cycles.
+RSVP delivery, bulk deletion and filter actions were not live-tested.
 
-To disable GZX remove its MCP config section and restart the client.
-Restore Block skipReview if no other client needs it. Retain the request
-ledger to preserve duplicate protection.
+To roll back, stop the MCP client, remove GZX Mail, restore the previous
+add-on and client configuration from backup and restart Thunderbird.
+Keep the UUID ledger. Do not overwrite mail stores to roll back the connector.
 
-MIT licensed. Independent project, unaffiliated with Thunderbird or Owl.
+## Attribution
+
+The extension is a maintained fork of [Thunderbird MCP 0.11.0](https://github.com/TKasperczyk/thunderbird-mcp/tree/v0.11.0/extension)
+by Tomasz Kasperczyk, with a separate ID, local-only transport, profile
+discovery, headless dispatch, calendar extensions and access controls.
+See [upstream MIT license](extension/LICENSE), [GZX MIT license](LICENSE)
+and [historical backend audit](docs/audit.md). Mozilla's httpd.sys.mjs is
+under [MPL 2.0](https://mozilla.org/MPL/2.0/) and included in source form.
+No Owl code is bundled.

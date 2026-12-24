@@ -1,0 +1,7 @@
+* text=auto eol=lf
+extension/buildinfo.json text eol=crlf
+extension/manifest.json text eol=crlf
+extension/mcp_server/api.js text eol=crlf
+extension/options.html text eol=crlf
+extension/options.js text eol=crlf
+extension/tool-access.js text eol=crlf
