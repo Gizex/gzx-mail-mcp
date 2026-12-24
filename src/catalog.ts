@@ -13,7 +13,7 @@ const reads = new Set([
   "listEvents", "listCategories", "listTasks", "listFilters", "dryRunCompose",
   "refreshFolder", "refreshCalendar", "getMessageHeaders", "batchGetMessageHeaders",
   "searchAttachments", "listVirtualFolders", "searchByThread", "getUnsubscribeInfo",
-  "getAvailability"
+  "getAvailability", "getExchangeFreeBusy", "searchExchangeDirectory", "listExchangeSharedMailboxes"
 ]);
 const writes = new Set([
   "updateMessage", "deleteMessages", "saveDraft", "updateDraft", "createFolder",

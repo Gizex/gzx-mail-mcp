@@ -1,6 +1,6 @@
 {
   "name": "gzx-mail-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -10,7 +10,9 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "npm run build && node --test test/*.test.mjs"
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepack": "npm run build",
+    "package:xpi": "python scripts/package.py"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
@@ -19,5 +21,15 @@
   "devDependencies": {
     "@types/node": "22.20.8",
     "typescript": "5.9.3"
-  }
+  },
+  "bin": {
+    "gzx-mail-mcp": "dist/setup.js"
+  },
+  "files": [
+    "dist/*.js",
+    "scripts/documents.py",
+    "scripts/requirements.txt",
+    "docs",
+    "extension/LICENSE"
+  ]
 }

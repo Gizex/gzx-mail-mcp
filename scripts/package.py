@@ -1,7 +1,7 @@
 """Run from the repository root. Use an explicit allowlist for the XPI."""
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-import json
+import json, re, subprocess
 
 root = Path("extension")
 manifest = json.loads((root / "manifest.json").read_text(encoding="utf8"))
@@ -13,8 +13,18 @@ files = ["manifest.json", "mcp_server/api.js", "mcp_server/schema.json",
          "httpd.sys.mjs", "LICENSE", "buildinfo.json", *manifest.get("icons", {}).values()]
 out = Path("dist") / f"gzx-mail-{version}.xpi"
 out.parent.mkdir(exist_ok=True)
+def expand(name, stack=()):
+    path = (root / name).resolve()
+    if not path.is_relative_to(root.resolve()) or path in stack:
+        raise ValueError("Invalid source include")
+    return re.sub(r"^// @include ([\w./-]+)$", lambda m: expand(m[1], (*stack, path)),
+                  path.read_text(encoding="utf8"), flags=re.M)
+
+api = expand("mcp_server/api.js").encode("utf8")
+subprocess.run(["node", "--check"], input=api, check=True)
 with ZipFile(out, "w") as archive:
     for name in sorted(set(files)):
         assert (root / name).resolve().is_relative_to(root.resolve())
-        archive.writestr(ZipInfo(name), (root / name).read_bytes(), compress_type=ZIP_DEFLATED)
+        data = api if name == "mcp_server/api.js" else (root / name).read_bytes().replace(b"\r\n", b"\n")
+        archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
 print(out)

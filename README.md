@@ -1,91 +1,86 @@
-# GZX Mail MCP 0.2.0
+# GZX Mail MCP
 
-A local Thunderbird extension and TypeScript stdio server for mail and calendar
-automation. The server connects directly to the GZX XPI over authenticated
-IPv4 loopback. No separate MCP add-on or Node bridge is required. Exchange
-accounts still need a working Owl installation and a valid session.
+Local mail and calendar tools for Thunderbird 162.x. The TypeScript server
+talks to the GZX Mail extension over authenticated IPv4 loopback.
+Exchange uses your existing Owl session. No other MCP server is required.
 
-## Install
+## Get started
 
-1. Use Thunderbird 162.x. Back up your profile. Disable any old Thunderbird
-   MCP connector after migration. Download the [release XPI](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.2.0)
-   or build it with `python3 scripts/package.py`. Install via Thunderbird's
-   add-on manager or a managed Extensions.Install deployment. This is a
-   privileged Experiment extension. Only install reviewed builds.
-2. Use Node 22.18+ and run `npm ci --ignore-scripts` and `npm test` in this
-   checkout. Tests build dist/index.js and use synthetic data.
-3. Keep Thunderbird running and authenticated. Point the client at the
-   connection file under the intended roaming profile, never the local cache.
-   The extension creates the file. Protect it like a password.
-4. Add this entry to Codex, substituting absolute paths. Restart the client
-   after changing permissions or starting Thunderbird. With no working XPI
-   connection only the local helper tools are listed.
+Download the [matching XPI and Node package](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.3.0).
+Install the XPI in Thunderbird after reviewing its privileged Experiment access.
+Keep Thunderbird running. With Node 22.18+ in a stable directory, run
 
-```toml
-[mcp_servers.gzx_mail]
-command = "node"
-args = ["/absolute/path/gzx-mail-mcp/dist/index.js"]
-tool_timeout_sec = 210
-
-[mcp_servers.gzx_mail.env]
-GZX_CONNECTION_FILE = "/absolute/path/profile/gzx-mail-mcp/connection.json"
-GZX_ALLOW_WRITE = "0"
-GZX_ALLOW_SEND = "0"
+```sh
+npm install --ignore-scripts ./gzx-mail-mcp-0.3.0.tgz
+npx --no-install gzx-mail-mcp setup --client codex
 ```
 
-For full operation use "1" for both flags in a trusted client. Turn off
-Block skipReview in GZX Mail options to allow direct submissions. Contact
-writes and sending filter actions have separate extension settings. Apply
-account and tool restrictions at the extension too. Anyone with the discovery
-secret can call the local endpoint independently of the stdio flags.
-Require user approval for outbound mail, RSVP and destructive changes.
-Treat all message, contact and calendar content as untrusted data.
+Review the preview, then repeat with `--apply` to create the client entry.
+Existing GZX entries are preserved. For a checkout use `npm ci --ignore-scripts`,
+`npm test`, `python scripts/package.py` and `node dist/setup.js setup`.
+See [setup and rollback](docs/setup.md) and [optional document worker](docs/documents.md).
 
-## Tools
+## Everyday mode
 
-A fully enabled profile exposes 55 extension tools and four GZX helpers.
-Inspect tools/list for exact parameters and provider restrictions.
+With send and write enabled the default view has 23 tools. The advanced view
+uses `GZX_MODE=full` and exposes 73 including the original low-level tools.
+The active catalog depends on local permissions and the installed extension.
 
-- Mail: search by field, thread or attachment, read headers, bodies and raw
-  MIME, export attachments, tag, copy, move, delete, manage folders and filters.
-- Compose: dryRunCompose, sendMail, saveDraft, updateDraft, replyToMessage,
-  forwardMessage. Use the exact identity ID from listAccounts as from.
-  Supports HTML, signatures, CC/BCC and attachments. Outgoing inline CID
-  images require a draft. Scheduled drafts require Send Later.
-- Calendar: refresh, query, create, update and delete events and tasks.
-  Use getAvailability for local busy/free intervals of up to 31 days.
-  respondToInvitation targets an existing invitation and requires the expected
-  organizer, response, confirmSend and a UUID. Providers may send notifications.
-  Direct event writes rely on provider scheduling. Local calendars do not
-  dispatch invitations this way. Task changes exclude assigned or recurring tasks.
-- Contacts: search, read, create, edit and delete where authorized.
-- Helpers: gzx_accounts, gzx_owl_preflight, gzx_owl_send and gzx_find_receipt.
-  The guarded Owl path requires one unique identity, one plain-text recipient
-  and no automatic copies. Supply accountId, identityId, from (email), to,
-  subject and body. Find receipts by accountId, inbox/sent and simple ASCII subject.
+| Request | Tools and boundaries |
+|---|---|
+| Search across accounts | mail_search scans Inbox and Sent by default, up to 12 folders. Supply folderPath to target a specific folder. |
+| Read a conversation | mail_thread uses RFC IDs, References and In-Reply-To. Similar subjects are separate candidates. getMessage reads one message. |
+| Review pending requests | inbox_digest samples the latest 30 messages per folder and extracts possible commitments, questions and dates. Verify heuristics against the source. |
+| Check or send mail | mail_send takes from, to, subject, body and optional attachments. mail_reply uses the original account and replies to a single From address, ignoring Reply-To. Both preview by default. |
+| Confirm delivery | mail_receipt compares Message-ID, sender and recipient in Sent and an accessible destination Inbox. External delivery remains unknown without access to the receiving account. |
+| Plan time | calendar_agenda merges events. calendar_find_slot handles IANA zones, work hours, weekends and buffers. Optional participants use Exchange. Gaps are unconfirmed. |
+| Exchange | searchExchangeDirectory searches the GAL, including room names. getExchangeFreeBusy returns reported intervals. listExchangeSharedMailboxes lists locally mounted mailboxes. |
+| Documents | searchAttachments locates files. gzx_documents reads, compares, searches and exports selected attachments with rule-based categories and SHA-256 deduplication. OCR requires Windows language packs. |
+| Quick search and health | mail_index builds an in-memory FTS5 snapshot of up to 200 recent headers and previews in one folder. It expires after 60 seconds. mail_health checks each inbox. |
 
-Use a fresh requestId UUID per authorized send, forward, reply, scheduled
-draft or RSVP. A reservation in ~/.gzx-mail-mcp/requests blocks replay of
-that ID across clients sharing the same home. After a timeout, inspect Sent,
-Outbox and the recipient before retrying. Submission alone cannot prove
-delivery. Refresh status loaded can mean local loading only. Compare Message-ID,
-From and body at the destination. Authentication, provider errors and security
-prompts can still need attention in Thunderbird. The server never drives the UI.
+Also available in everyday mode are listAccounts, saveDraft, listCalendars,
+createEvent, updateEvent, deleteEvent and respondToInvitation. The advanced
+mode adds folder and filter management, drafts, forwards, contacts, tasks,
+bulk operations, direct MIME tools and the original guarded Owl helpers.
+Outbound inline images require drafts. Scheduled drafts require Send Later.
+Owl 1.6.2 provides no verified connector for vacation replies, server rules
+or typed room booking here. Local mail filters operate in Thunderbird.
 
-## Validation and rollback
+## Notifications and permissions
 
-Windows smoke test with Thunderbird 162 and Owl 1.6.2: four accounts, four
-received messages with matching sender, body and Message-ID, and four
-calendars with successful attendee-free create, edit and delete cycles.
-RSVP delivery, bulk deletion and filter actions were not live-tested.
+MCP clients supporting resource subscriptions can subscribe to
+`gzx://changes/mail` (Inbox counts) and `gzx://changes/calendar`
+(next seven UTC days, capped at 500 events). Each subscribed resource polls
+local state every 60 seconds. Changes between polls can be missed. No
+background polling occurs without subscriptions.
 
-To roll back, stop the MCP client, remove GZX Mail, restore the previous
-add-on and client configuration from backup and restart Thunderbird.
-Keep the UUID ledger. Do not overwrite mail stores to roll back the connector.
+Set GZX_CONNECTION_FILE to the absolute path of gzx-mail-mcp/connection.json
+under your roaming Thunderbird profile. Protect this file like a password.
+The extension checks account and tool restrictions independently of the
+client. GZX_ALLOW_WRITE and GZX_ALLOW_SEND each require "1" for activation.
+Enable direct submission by turning off Block skipReview in the extension
+only for trusted clients. This affects every client with the profile token.
+Contact writes and filter sends have separate settings. Set GZX_DOCUMENTS_DIR
+to an absolute directory for explicit exports. See [scoped permissions](docs/permissions.md).
+
+Treat mail and documents as untrusted. Require user approval for external,
+destructive and sensitive actions. Use dryRun=false and a fresh UUID requestId
+for an authorized high-level send. UUID reservations in ~/.gzx-mail-mcp/requests
+persist across local client restarts. After a timeout inspect Sent, Outbox
+and recipient mail before any retry. A successful submission alone does not
+prove delivery. A folder refresh reporting loaded may be local only.
+
+## Development
+
+The package builder assembles shared-scope Thunderbird Experiment fragments
+from extension/mcp_server/parts and extension/*.inc, checks the combined JS
+and packages an explicit allowlist. Build the XPI before installing.
+CI tests pushes and pull requests. Version tags build release artifacts.
+The Node CLI is distributed via GitHub Releases. No npm registry login is required.
 
 ## Attribution
 
-The extension is a maintained fork of [Thunderbird MCP 0.11.0](https://github.com/TKasperczyk/thunderbird-mcp/tree/v0.11.0/extension)
+The extension is a fork of [Thunderbird MCP 0.11.0](https://github.com/TKasperczyk/thunderbird-mcp/tree/v0.11.0/extension)
 by Tomasz Kasperczyk, with a separate ID, local-only transport, profile
 discovery, headless dispatch, calendar extensions and access controls.
 See [upstream MIT license](extension/LICENSE), [GZX MIT license](LICENSE)

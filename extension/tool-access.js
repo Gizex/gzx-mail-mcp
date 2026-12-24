@@ -7,6 +7,9 @@
 // Options page binds it to the window. No preference or DOM access lives here.
 this.ToolAccess = (() => {
   const dependencies = Object.freeze({
+    getExchangeFreeBusy: Object.freeze(["getAvailability"]),
+    searchExchangeDirectory: Object.freeze(["searchContacts"]),
+    listExchangeSharedMailboxes: Object.freeze(["listFolders"]),
     getAvailability: Object.freeze(["listEvents"]),
     respondToInvitation: Object.freeze(["updateEvent", "sendMail"]),
     deleteTask: Object.freeze(["listTasks"]),
@@ -27,6 +30,7 @@ this.ToolAccess = (() => {
     "reorderFilters", "applyFilters", "deleteFilter",
   ]);
   const introducedIn = Object.freeze({
+    getExchangeFreeBusy: "0.13.0", searchExchangeDirectory: "0.13.0", listExchangeSharedMailboxes: "0.13.0",
     getAvailability: "0.12.0", respondToInvitation: "0.12.0", deleteTask: "0.12.0",
     dryRunCompose: "0.10.0",
     refreshFolder: "0.10.0",

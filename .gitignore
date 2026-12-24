@@ -5,3 +5,5 @@ dist/
 *.xpi
 *.eml
 .local/
+.venv/
+__pycache__/

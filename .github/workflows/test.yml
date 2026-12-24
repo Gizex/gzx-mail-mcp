@@ -11,6 +11,40 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m venv .venv && .venv/bin/python -m pip install --only-binary=:all: -r scripts/requirements.txt
       - run: npm test
       - run: node --check extension/mcp_server/api.js
       - run: python3 scripts/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gzx-mail-extension
+          path: dist/*.xpi
+      - run: npm pack --ignore-scripts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gzx-mail-node
+          path: gzx-mail-mcp-*.tgz
+  release:
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish tested binaries for a matching version tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          XPI="gzx-mail-${TAG#v}.xpi"
+          CLI="gzx-mail-mcp-${TAG#v}.tgz"
+          sha256sum "$XPI" "$CLI" > SHA256SUMS
+          gh release create "$TAG" "$XPI" "$CLI" SHA256SUMS --verify-tag --repo "$GITHUB_REPOSITORY" --generate-notes

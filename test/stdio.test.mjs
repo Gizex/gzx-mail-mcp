@@ -24,7 +24,7 @@ test("stdio negotiates, hides send by default and redacts upstream errors",async
   });
   await new Promise(done=>server.listen(0,"127.0.0.1",done));
   t.after(async ()=>{ server.close(); await rm(dir,{recursive:true,force:true}); });
-  await writeFile(file,JSON.stringify({product:"gzx-mail-mcp",version:"0.2.0",port:server.address().port,token}),{mode:0o600});
+  await writeFile(file,JSON.stringify({product:"gzx-mail-mcp",version:"0.3.0",port:server.address().port,token}),{mode:0o600});
   t.after(()=>client.close());
   await client.connect(new StdioClientTransport({command:process.execPath,args:["dist/index.js"],
     env:{GZX_CONNECTION_FILE:file,GZX_ALLOW_SEND:"0"}}));
@@ -32,9 +32,11 @@ test("stdio negotiates, hides send by default and redacts upstream errors",async
   const names = (await client.listTools()).tools.map(t=>t.name);
   assert.ok(names.includes("listAccounts"));
   assert.ok(!names.some(n=>["sendMail","displayMessage","gzx_owl_send"].includes(n)));
-  const result = await client.callTool({name:"gzx_accounts",arguments:{}});
+  assert.ok(names.includes("mail_search") && !names.includes("gzx_accounts"));
+  assert.equal((await client.listResources()).resources.length,2);
+  const result = await client.callTool({name:"listAccounts",arguments:{}});
   assert.equal(result.content[0].text,"[]");
-  const error = await client.callTool({name:"gzx_find_receipt",arguments:{accountId:"work",folder:"sent",subject:"Test"}});
+  const error = await client.callTool({name:"mail_index",arguments:{accountId:"work",query:"Test"}});
   assert.equal(error.isError,true);
   assert.doesNotMatch(JSON.stringify(error),/secret-fake/);
 });

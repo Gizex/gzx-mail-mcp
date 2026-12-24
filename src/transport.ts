@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { Call } from "./mail.js";
 
 const connection = z.object({
-  product: z.literal("gzx-mail-mcp"), version: z.literal("0.2.0"),
+  product: z.literal("gzx-mail-mcp"), version: z.literal("0.3.0"),
   port: z.number().int().min(1024).max(65535), token: z.string().regex(/^[a-f0-9]{64}$/)
 });
 
