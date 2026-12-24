@@ -2,7 +2,7 @@
 
 [Русский](#установка) · [Release and SHA-256](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.5.0-beta.1)
 
-Reader is a **read-only beta** for Thunderbird 162.x and Codex on Windows. It is a separate add-on pending store submission. Keep the [full edition](../README.md) if you need sending, drafts, attachment export, write access or the dedicated Owl integration. Choose one edition per OS user.
+Reader is a **read-only beta** for Thunderbird 162.x and Codex on Windows. [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/) received version 0.5.0b1 for review. Check the listing for its current status. Keep the [full edition](../README.md) if you need sending, drafts, attachment export, write access or the dedicated Owl integration. Choose one edition per OS user.
 
 1. [Download Reader](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.5.0-beta.1/GZX-Mail-Reader.xpi). In Thunderbird open Add-ons Manager → gear → Install Add-on From File. The calendar API requires the full-access warning. Nothing is shared by default.
 2. In Reader settings choose [Download for Windows](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.5.0-beta.1/GZX-Mail-Setup-Windows.zip). Extract the entire ZIP to a short path and run **setup.cmd**. The package includes Node.js. No administrator rights are required. Use only the official, checksum-verified download. The setup script is unsigned.
@@ -14,7 +14,7 @@ To disconnect, **revoke access first**, disable Reader and close Thunderbird and
 
 ## Установка
 
-Reader — отдельная бета-версия для чтения в Thunderbird 162.x и Codex под Windows x64. Для отправки, черновиков, выгрузки вложений, изменения данных и специальных функций Owl оставьте [полную версию](README-ru.md). Установщик останавливается, если gzx_mail уже настроен.
+[Reader](https://addons.thunderbird.net/ru/thunderbird/addon/gzx-mail-mcp-reader/) — отдельная бета-версия для чтения в Thunderbird 162.x и Codex под Windows x64. Для отправки, черновиков, выгрузки вложений, изменения данных и специальных функций Owl оставьте [полную версию](README-ru.md). Установщик останавливается, если gzx_mail уже настроен.
 
 1. [Скачайте Reader](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.5.0-beta.1/GZX-Mail-Reader.xpi). В Thunderbird откройте управление дополнениями → шестерёнка → «Установить дополнение из файла». Предупреждение о полном доступе связано с API календаря. По умолчанию ничего не передаётся.
 2. В настройках Reader нажмите [Скачать для Windows](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.5.0-beta.1/GZX-Mail-Setup-Windows.zip), распакуйте весь архив в папку с коротким путём и запустите **setup.cmd**. Node.js уже внутри. Права администратора не нужны. Сценарий установки без цифровой подписи. Сверьте SHA-256 на странице релиза.

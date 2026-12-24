@@ -4,7 +4,7 @@
 
 # GZX Mail MCP for Thunderbird
 
-**New to Codex on Windows?** [Try Reader beta](docs/store.md) for read-only access with bundled Node.js and automatic configuration. For sending and dedicated Owl support, follow the full-edition guide below.
+**New to Codex on Windows?** [Try Reader beta](docs/store.md) for read-only access with bundled Node.js and automatic configuration. For sending and dedicated Owl support, follow the full-edition guide below. [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/)
 
 Ask your AI assistant who still needs a reply, what you promised last week, or which emails matter for tomorrow’s meeting. GZX Mail connects an MCP client to the **mail and calendars already in Thunderbird**. It uses your existing accounts, including Exchange through [Owl](https://www.beonex.com/owl/).
 
