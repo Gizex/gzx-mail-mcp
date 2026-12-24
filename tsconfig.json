@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext", "target": "ES2023", "strict": true,
+    "outDir": "dist", "rootDir": "src", "skipLibCheck": true
+  },
+  "include": ["src"]
+}
