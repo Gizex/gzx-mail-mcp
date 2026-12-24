@@ -17,6 +17,7 @@ jobs:
       - run: |
           python -m venv .venv
           .venv/bin/python -m pip install --only-binary=:all: -r scripts/requirements.txt
+      - run: node scripts/everyday.mjs --check
       - run: npm test
       - run: node --check extension/mcp_server/api.js
       - run: python3 scripts/package.py

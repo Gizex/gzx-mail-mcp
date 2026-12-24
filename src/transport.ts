@@ -14,7 +14,7 @@ const connection = z.object({
   port: z.number().int().min(1024).max(65535), token: z.string().regex(/^[a-f0-9]{64}$/)
 });
 
-async function rpc(method: string, params: unknown) {
+async function rpc(method: string, params: unknown, timeoutMs = 150000) {
   const path = process.env.GZX_CONNECTION_FILE;
   if (!path || !isAbsolute(path)) throw new Error("Missing GZX_CONNECTION_FILE");
   const stat = await lstat(path);
@@ -28,7 +28,7 @@ async function rpc(method: string, params: unknown) {
   // Fixed loopback target. Never follow redirects or replay a mutation.
   const bytes = await new Promise<Buffer>((resolve, reject) => {
     const req = request({host:"127.0.0.1", port, method:"POST", agent:false,
-      signal: AbortSignal.timeout(150000),
+      signal: AbortSignal.timeout(timeoutMs),
       headers: {"Content-Type":"application/json", "Content-Length":body.length, Authorization:"Bearer " + token}
     }, res => {
       res.on("error", reject);
@@ -50,8 +50,8 @@ async function rpc(method: string, params: unknown) {
   return response.result;
 }
 
-export async function catalog() {
-  return z.array(ToolSchema).parse((await rpc("tools/list", {})).tools);
+export async function catalog(timeoutMs?: number) {
+  return z.array(ToolSchema).parse((await rpc("tools/list", {}, timeoutMs)).tools);
 }
 
 export const call: Call = async (name, args) => {

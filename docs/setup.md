@@ -67,10 +67,11 @@ To change it, edit that entry using the new preview. To undo setup with the
 client closed, restore the backup if there are no intervening edits, or remove
 just the generated entry and its environment settings.
 
-Restart the client with Thunderbird running. Check `tools/list` for the
-expected extension tools and try `listAccounts`. If only local helpers appear,
-verify the selected profile, active XPI version and connection file, then
-restart the client. Never paste the file contents into a support request.
+Restart the client once to load the new MCP build. The everyday catalog
+can be listed before Thunderbird is ready. Once Thunderbird starts, call
+`listAccounts` in that same session. If the read fails, check the profile,
+active XPI version and connection file. Never share its contents.
+For additional full-mode tools refresh the catalog after Thunderbird starts.
 
 ## Agent skill
 

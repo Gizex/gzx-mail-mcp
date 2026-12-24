@@ -46,3 +46,47 @@ test("stdio negotiates, hides send by default and redacts upstream errors",async
   assert.match(mismatch.content[0].text, /versions differ/);
   assert.ok(!JSON.stringify(mismatch).includes(token));
 });
+
+test("Codex-first discovery survives Thunderbird startup and respects live denials", async t => {
+  const dir = await mkdtemp(resolve(tmpdir(), "gzx-order-"));
+  const file = resolve(dir,"connection.json");
+  const client = new Client({name:"codex-first",version:"1"});
+  const token = randomBytes(32).toString("hex");
+  const calls = [];
+  const server = createServer(async (req,res) => {
+    assert.equal(req.headers.authorization,"Bearer "+token);
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    const {id,method,params} = JSON.parse(body);
+    if (method === "tools/call") calls.push(params.name);
+    const result = method === "tools/list"
+      ? {tools:[{name:"listAccounts",inputSchema:{type:"object"}}]}
+      : {content:[{type:"text",text:"[]"}]};
+    res.end(JSON.stringify({jsonrpc:"2.0",id,result}));
+  });
+  t.after(async () => { await client.close(); server.close(); await rm(dir,{recursive:true,force:true}); });
+  await client.connect(new StdioClientTransport({command:process.execPath,args:["dist/index.js"],
+    env:{GZX_CONNECTION_FILE:file,GZX_ALLOW_WRITE:"1",GZX_ALLOW_SEND:"1"}}));
+  const names=(await client.listTools()).tools.map(t=>t.name);
+  assert.equal(new Set(names).size,31);
+  assert.ok(names.includes("listAccounts") && names.includes("saveDraft") && names.includes("listCalendars"));
+  const invoke = name => client.callTool({name,arguments:{}});
+  assert.equal((await invoke("listAccounts")).isError,true);
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  await writeFile(file,JSON.stringify({product:"gzx-mail-mcp",version,port:server.address().port,token}),{mode:0o600});
+  // No second tools/list from the client before these calls.
+  assert.equal((await invoke("listAccounts")).content[0].text,"[]");
+  assert.equal((await invoke("saveDraft")).isError,true);
+  assert.deepEqual(calls,["listAccounts"]);
+  assert.ok(!(await client.listTools()).tools.some(t=>t.name==="saveDraft"));
+});
+
+test("offline discovery respects read-only mode",async t=>{
+  const client = new Client({name:"read-only",version:"1"});
+  t.after(()=>client.close());
+  await client.connect(new StdioClientTransport({command:process.execPath,args:["dist/index.js"],
+    env:{GZX_CONNECTION_FILE:"",GZX_ALLOW_WRITE:"0",GZX_ALLOW_SEND:"0"}}));
+  const tools=(await client.listTools()).tools;
+  assert.ok(!tools.some(t=>["saveDraft","createEvent","respondToInvitation"].includes(t.name)));
+  assert.ok(!Object.hasOwn(tools.find(t=>t.name==="getMessage").inputSchema.properties,"saveAttachments"));
+});

@@ -6,12 +6,12 @@ Exchange uses your existing Owl session. No other MCP server is required.
 
 ## Get started
 
-Download the [matching XPI and Node package](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.4.0).
+Download the [matching XPI and Node package](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.4.1).
 Install the XPI in Thunderbird after reviewing its privileged Experiment access.
 Keep Thunderbird running. With Node 22.18+ in a stable directory, run
 
 ```sh
-npm install --ignore-scripts ./gzx-mail-mcp-0.4.0.tgz
+npm install --ignore-scripts ./gzx-mail-mcp-0.4.1.tgz
 npx --no-install gzx-mail-mcp setup --client codex --with-skill
 ```
 
@@ -34,7 +34,7 @@ planning meetings. It installs in `~/.agents/skills/gzx-mail`. Use a client that
 discovers this directory. Installing the skill grants no extra mail permissions.
 
 Already configured the server? From the directory containing the installed
-0.4.0 package, add just the skill without changing the server entry or profile.
+0.4.1 package, add just the skill without changing the server entry or profile.
 
 ```sh
 npx --no-install gzx-mail-mcp setup --skill-only
@@ -48,9 +48,15 @@ and the [optional read-only Codex helper](skills/gzx-mail/references/read.md).
 ## Diagnostics and updates
 
 Run `npx --no-install gzx-mail-mcp doctor --client codex` with Thunderbird running.
-Check that the client can actually call `listAccounts`. Local tools can still
-appear if the extension is offline or the versions differ. Use a dedicated
-installation directory so a development build cannot replace your live server.
+Test a real call to `listAccounts`. Starting with 0.4.1 the everyday catalog
+can appear before Thunderbird starts. When the extension cannot answer discovery
+within 1.5 seconds, the server uses bundled schemas filtered by local permissions.
+With both flags enabled this gives 31 tools regardless of startup order.
+Calls still require the live extension and its current permissions. Disabled
+tools may appear in a cached list but cannot be used. No operation is queued
+or replayed. Start Thunderbird, wait for GZX Mail and retry a read in the same
+session. Full mode needs live discovery for its additional low-level tools.
+Use a dedicated installation directory so a development build cannot replace your live server.
 Refresh the agent's MCP catalog or start a new session after changing its config.
 
 For installations starting at 0.4.0, preview a paired update with

@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.4.1
+
+- Fixed incomplete everyday tool discovery when Codex starts before Thunderbird. Bundled schemas cover startup, while live extension checks still govern each call.
+- Updated the skill with a connection check and added tests for late startup and disabled tools.
+
 ## 0.4.0
 
 - Added account-scoped reviews for replies, follow-ups, commitments and daily briefings. Search now supports resumable pages and thread windows.

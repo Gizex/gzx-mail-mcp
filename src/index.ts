@@ -1,3 +1,4 @@
+import { everyday } from "./everyday.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CallToolRequestSchema, ListToolsRequestSchema, type Tool } from "@modelcontextprotocol/sdk/types.js";
@@ -60,18 +61,16 @@ helper("gzx_find_receipt",
 });
 
 const full=process.env.GZX_MODE==="full";
-const common=new Set(["listAccounts","getMessage","searchAttachments","saveDraft","listCalendars",
-  "createEvent","updateEvent","deleteEvent","respondToInvitation","getExchangeFreeBusy",
-  "searchExchangeDirectory","listExchangeSharedMailboxes"]);
+const common = new Set(everyday.map(t => t.name));
 const smart=[...agenda(call),...outbound(call,ledger,access.send),...workflows(call),
   ...insights(call),...documents(call,access.write)];
-async function available() {
-  const raw=entries(await catalog(),access,call,ledger);
+async function available(timeoutMs?: number) {
+  const raw=entries(await catalog(timeoutMs),access,call,ledger);
   return full ? raw : raw.filter(e=>common.has(e.tool.name));
 }
 server.setRequestHandler(ListToolsRequestSchema, async () => {
-  // Keep local helpers discoverable while Thunderbird is closed.
-  const upstream = await available().catch(() => []);
+  // Clients may cache their first list indefinitely. Never use fallback entries for dispatch.
+  const upstream = await available(full ? undefined : 1500).catch(() => entries(everyday, access, call, ledger));
   return {tools: [...smart,...(full?[...helpers.values()]:[]), ...upstream].map(entry => entry.tool)};
 });
 server.setRequestHandler(CallToolRequestSchema, async ({params}) => {
