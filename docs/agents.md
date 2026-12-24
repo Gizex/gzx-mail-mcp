@@ -2,6 +2,8 @@
 
 **Server** `gzx_mail` · **Transport** stdio · **Client package** [GitHub Releases](https://github.com/Gizex/gzx-mail-mcp/releases/latest) · **Skill** [gzx-mail](../skills/gzx-mail/SKILL.md)
 
+Find `io.github.Gizex/gzx-mail-mcp` in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=gzx-mail-mcp). The registry package is the read-only MCPB. Use the Node package for write operations.
+
 A local Thunderbird profile with the matching add-on is required. Use the [client setup](setup.md) to discover the profile. Never copy tokens into a prompt. Tool names below omit client-specific prefixes.
 
 1. Inspect `tools/list`, then actually call `listAccounts` with `{}`. Use returned identities to select a mailbox. Use `listCalendars` for calendars. A cached catalog does not confirm a connection.

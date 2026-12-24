@@ -8,6 +8,7 @@
 
 [![Тесты](https://github.com/Gizex/gzx-mail-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/Gizex/gzx-mail-mcp/actions/workflows/test.yml)
 [![Версия](https://img.shields.io/github/v/release/Gizex/gzx-mail-mcp?color=16665B)](https://github.com/Gizex/gzx-mail-mcp/releases/latest)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.Gizex%2Fgzx--mail--mcp-1956B4)](https://registry.modelcontextprotocol.io/v0.1/servers?search=gzx-mail-mcp)
 [![Лицензия](https://img.shields.io/badge/license-MIT-44546a)](credits.md)
 
 > **Первый запрос** — «Разбери рабочую почту за семь дней. Отдельно покажи, кому я должен ответить и от кого сам жду ответа. Дай ссылки на письма и проверь, что пересекается с завтрашними встречами. Ничего не отправляй».

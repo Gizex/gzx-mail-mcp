@@ -8,6 +8,7 @@ Ask your AI assistant who still needs a reply, what you promised last week, or w
 
 [![Tests](https://github.com/Gizex/gzx-mail-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/Gizex/gzx-mail-mcp/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/Gizex/gzx-mail-mcp?color=16665B)](https://github.com/Gizex/gzx-mail-mcp/releases/latest)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.Gizex%2Fgzx--mail--mcp-1956B4)](https://registry.modelcontextprotocol.io/v0.1/servers?search=gzx-mail-mcp)
 [![License](https://img.shields.io/badge/license-MIT-44546a)](docs/credits.md)
 
 > **Try it** — “Review the last seven days of work mail. Separate requests I owe from replies I’m waiting for. Show the source for each item and flag anything that conflicts with tomorrow’s meetings. Don’t send anything.”
