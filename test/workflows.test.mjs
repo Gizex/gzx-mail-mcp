@@ -17,6 +17,7 @@ const bodies = {A:"Ready?", B:"Пришлю завтра. Подтвердите
   C:"Подскажите статус?\nOn Tuesday Bob wrote:\nI will call tomorrow."};
 async function backend(name,{folderPath:path,messages,offset,includeSubfolders,bodyFormat}) {
   switch (name) {
+    case "listAccounts": return ["a","b"].map(id=>({id,identities:[{email:id+"@example.org"}]}));
     case "listFolders": return folders;
     case "searchMessages":
       assert.equal(offset,0);
@@ -35,7 +36,9 @@ const run = (name,args,call=backend) => workflows(call).find(w=>w.tool.name===na
 test("search scopes exact folders, rejects foreign folders, caps merged results",async()=>{
   const result = await run("mail_search",{query:"",limit:2});
   assert.deepEqual(result.messages.map(m=>m.folderPath),["other","in"]);
-  assert.ok(result.untrusted && result.partial);
+  assert.ok(result.untrusted && result.hasMore && result.nextCursor);
+  assert.equal(result.partial,false);
+  assert.deepEqual(result.warnings,[]);
   await assert.rejects(run("mail_search",{accountId:"a",folderPath:"other",query:""}));
   await assert.rejects(run("mail_search",{query:"mid:A",searchBody:true}));
   const exact = await run("mail_search",{accountId:"a",folder:"sent",query:""});
@@ -50,7 +53,9 @@ test("thread separates same-subject candidates and keeps the exact anchor",async
   assert.deepEqual(result.messages[1].references,["A"]);
   const capped = await run("mail_thread",{...args,limit:1});
   assert.equal(capped.messages[0].messageId,"A");
-  assert.ok(capped.partial);
+  assert.equal(capped.partial,false);
+  assert.ok(capped.hasMore && capped.nextOffset===1);
+  assert.deepEqual(capped.warnings,[]);
 });
 
 test("digest isolates identical IDs across accounts, ignores quotes and signatures",async()=>{
@@ -78,6 +83,21 @@ test("partial failures surface without leaking errors or mixing body references"
   assert.match(result.warnings.join(" "),/sent search failed/);
   assert.equal(result.conversations[0].latest.source,"preview");
   assert.doesNotMatch(JSON.stringify(result),/sensitive/);
+});
+
+test("backend truncation is partial even during ordinary pagination with confirmed freshness",async()=>{
+  const result=await run("mail_search",{accountId:"a",folder:"inbox",query:"",limit:1},async(name,args)=>{
+    if (name==="searchMessages") return {messages:[{...item("C",3),folderPath:"in"}],
+      hasMore:true,truncated:true,folderRefresh:{updateConfirmed:true}};
+    return backend(name,args);
+  });
+  assert.ok(result.partial && result.hasMore && result.providerConfirmed);
+  assert.match(result.warnings.join(" "),/incomplete search/);
+  const thread=await run("mail_thread",{accountId:"a",folderPath:"in",messageId:"A",limit:1},async(name,args)=>{
+    if (name==="searchByThread") return {thread:data.in,truncated:true};
+    return backend(name,args);
+  });
+  assert.ok(thread.partial && thread.hasMore);
 });
 
 test("a later encrypted body refusal suppresses previously cached previews",async()=>{

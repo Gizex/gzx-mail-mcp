@@ -50,6 +50,8 @@ def manifest(data):
             if not xpi.getinfo(filename).file_size: raise ValueError()
         if xpi.testzip() is not None: raise ValueError()
         obj = json.loads(xpi.read('manifest.json'))
+        for size, icon in obj.get("icons", {}).items():
+            if not size.isdigit() or icon != "icons/"+size+".png" or not xpi.getinfo(icon).file_size: raise ValueError()
         api = obj['experiment_apis']['mcpServer']
         if api['schema']!='mcp_server/schema.json' or api['parent']['script']!='mcp_server/api.js': raise ValueError()
         if obj['background']['scripts']!=['background.js'] or obj['options_ui']['page']!='options.html': raise ValueError()

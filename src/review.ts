@@ -27,14 +27,38 @@ function notification(row:Row) {
   if (/(?:no[-_.]?reply|do[-_.]?not[-_.]?reply|mailer-daemon)@/i.test(row.author)) return "automated";
 }
 
-function addresses(header:string) {
-  return (header.toLowerCase().match(/[^\s,;<>"]+@[^\s,;<>"]+/g) ?? []);
+// Only visible Thunderbird identities are evidence. Never infer aliases from a
+// domain, strip plus tags, or scan another account's folders for confirmation.
+export async function visibleIdentities(call:Call, requested:string[], warnings:Set<string>) {
+  const own = new Set<string>();
+  const covered = new Set<string>();
+  try {
+    const accounts = z.array(z.object({id:z.string(),identities:z.array(z.object({email:z.string()}))}))
+      .parse(await call("listAccounts",{}));
+    for (const account of accounts) for (const identity of account.identities) {
+      const address=identity.email.trim().toLowerCase();
+      if (!address) continue;
+      own.add(address);
+      covered.add(account.id);
+    }
+  } catch { /* Classify by folder only when identities are unavailable. */ }
+  if (requested.some(id=>!covered.has(id))) warnings.add("Cannot distinguish own aliases or CC recipients.");
+  return own;
 }
 
-function classify(row:Row, own:Set<string>) {
+function addresses(header:string) {
+  // Ignore address-like display names when a mailbox in angle brackets is present.
+  return header.toLowerCase().replace(/"(?:[^"\\]|\\.)*"/g,"").split(/[,;]/)
+    .map(part=>part.trim())
+    // A MIME-decoded display name may contain an unquoted comma.
+    .filter((part,i,parts)=>part && (part.includes("@") || !parts[i+1]?.includes("<")))
+    .map(part=>part.match(/<([^<>]+)>$/)?.[1].trim() ?? part);
+}
+
+export function classify(row:Row, own:Set<string>) {
   const matches=(s:string)=>addresses(s).some(a=>own.has(a));
   if (row.folder.type==="sent") {
-    const recipients = addresses(row.recipients+" "+row.ccList);
+    const recipients = addresses(row.recipients+","+row.ccList);
     return recipients.length && recipients.every(r=>own.has(r)) ? "self" : "sent";
   }
   if (matches(row.author)) return "self";
@@ -55,15 +79,9 @@ async function run(call:Call,mode:Mode,input:Input) {
   const {folders,scan,details,warnings,report}=reader(call);
   const scope=await folders({accountId});
   if (!["inbox","sent"].every(type=>scope.some(f=>f.type===type))) warnings.add("Incomplete Inbox/Sent coverage.");
-  const own=new Set<string>();
-  try {
-    const accounts=z.array(z.object({id:z.string(),identities:z.array(z.object({email:z.string()}))}))
-      .parse(await call("listAccounts",{}));
-    for (const identity of accounts.find(a=>a.id===accountId)?.identities ?? []) own.add(identity.email.toLowerCase());
-  } catch { /* Folder direction remains usable. */ }
-  if (!own.size) warnings.add("Cannot distinguish own aliases or CC recipients.");
+  const own=await visibleIdentities(call,[accountId],warnings);
   // Bound work per invocation. Narrow dates on overflow. Never persist body evidence.
-  const {rows}=await scan(scope,{query:"",startDate,endDate},500,true,undefined,true);
+  const {rows}=await scan(scope,{query:"",startDate,endDate,fullRecipients:true},500,true,undefined,true);
   const ids=new Map<string,Row>();
   for (const row of rows) {
     const previous=ids.get(row.id);

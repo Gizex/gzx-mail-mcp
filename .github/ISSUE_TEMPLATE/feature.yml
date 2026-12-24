@@ -1,0 +1,10 @@
+name: Feature request / Предложение
+description: Describe a mail or calendar workflow you want to improve.
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What should the agent do? / Что должен делать агент?
+      description: Use fictional examples without personal or company information.
+    validations:
+      required: true

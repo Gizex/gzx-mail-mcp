@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="284" viewBox="0 0 1280 284" role="img" aria-labelledby="title">
+  <title id="title">GZX Mail · Thunderbird MCP</title>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".25">
+      <stop stop-color="#061a31"/><stop offset=".5" stop-color="#09132a"/><stop offset="1" stop-color="#151438"/>
+    </linearGradient>
+    <radialGradient id="aurora">
+      <stop stop-color="#10b8fa" stop-opacity=".21"/><stop offset="1" stop-color="#0352aa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dusk">
+      <stop stop-color="#6356ec" stop-opacity=".31"/><stop offset="1" stop-color="#372486" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="left" x1="0" x2="1">
+      <stop stop-color="#1094ff" stop-opacity=".3"/><stop offset=".7" stop-color="#5af7fc"/><stop offset="1" stop-color="#78fae9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="right">
+      <stop stop-color="#9b9dff" stop-opacity="0"/><stop offset=".34" stop-color="#9585ff"/><stop offset="1" stop-color="#4bc1fd" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="tile" x1=".1" y1="0" x2=".74" y2="1">
+      <stop stop-color="#2f99ff"/><stop offset=".55" stop-color="#2246f2"/><stop offset="1" stop-color="#3726b2"/>
+    </linearGradient>
+    <linearGradient id="edge" x1=".25" y1="0" x2=".7" y2="1">
+      <stop stop-color="#91d7ff"/><stop offset=".53" stop-color="#3d68ff"/><stop offset="1" stop-color="#6256ff"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="1" x2=".9" y2=".3">
+      <stop stop-color="#39b0ff"/><stop offset=".62" stop-color="#46f1ff"/><stop offset="1" stop-color="#a1fff4"/>
+    </linearGradient>
+    <g id="mark">
+      <rect x="2" y="2" width="124" height="124" rx="32" fill="url(#tile)" stroke="url(#edge)" stroke-width="2"/>
+      <path d="M18 37Q21 32 29 32H112L67 68Q62 72 57 68Z" fill="#fff"/>
+      <path d="M17 47 56 78Q62 83 69 77L110 44V58L70 91Q64 96 57 96H29Q17 96 17 84Z" fill="url(#fold)"/>
+      <path d="M17 47 51 74 22 94Q17 91 17 84Z" fill="#d7f5ff" fill-opacity=".43"/>
+      <path d="M78 96 110 69V84Q110 96 98 96Z" fill="#90fff1"/>
+    </g>
+    <g id="wordmark" fill="#f6fbff" fill-rule="evenodd">
+      <path d="M71 33V66C63 72 52 76 39 76 15 76 1 60 1 38S17 0 39 0C52 0 62 4 70 13L60 23C54 17 48 14 39 14 26 14 17 24 17 38S26 62 40 62C46 62 52 61 56 58V46H38V33Z"/>
+      <path d="M80 2H138V13L99 60H138V74H79V62L117 16H80Z"/>
+      <path d="M141 2H160L176 26 192 2H210L185 37 211 74H192L175 49 159 74H141L166 37Z"/>
+      <path d="M240 74V2H256L279 36 302 2H318V74H302V27L279 60 256 27V74Z"/>
+      <path d="M365 20H380V74H365V68C361 73 356 75 349 75 335 75 325 63 325 47S335 19 349 19Q359 19 365 26ZM340 47C340 56 345 62 353 62S366 56 366 47 361 32 353 32 340 38 340 47Z"/>
+      <path d="M390 20H405V74H390Z M389 5A8.5 8.5 0 1 1 406 5A8.5 8.5 0 1 1 389 5Z"/>
+      <path d="M416 -2H431V74H416Z"/>
+    </g>
+    <g id="lockup">
+      <use xlink:href="#mark" transform="scale(1.375)"/>
+      <use xlink:href="#wordmark" transform="translate(213 21)"/>
+      <text x="214" y="153" fill="#a8d8ff" font-family="Segoe UI,Arial,sans-serif" font-size="40" letter-spacing="1.15" font-weight="500">Thunderbird MCP</text>
+    </g>
+    <path id="spark" d="M0 -9C1 -2 2 -1 9 0 2 1 1 2 0 9 -1 2 -2 1 -9 0 -2 -1 -1 -2 0 -9Z"/>
+  </defs>
+  <rect width="1280" height="284" rx="26" fill="url(#night)"/>
+  <g transform="translate(0 0)">
+    <ellipse cx="350" cy="142" rx="320" ry="141" fill="url(#aurora)"/>
+    <ellipse cx="1010" cy="125" rx="260" ry="122" fill="url(#dusk)"/>
+    <g fill="none" stroke-width="1.55">
+      <path stroke="url(#left)" opacity="0.20" d="M-20 47C134 47 139 117 297 117"/>
+      <path stroke="url(#right)" opacity="0.20" d="M987 117C1130 117 1166 -22 1300 -22"/>
+      <path stroke="url(#left)" opacity="0.25" d="M-20 71C134 71 139 122 297 122"/>
+      <path stroke="url(#right)" opacity="0.25" d="M987 122C1130 122 1166 2 1300 2"/>
+      <path stroke="url(#left)" opacity="0.30" d="M-20 95C134 95 139 127 297 127"/>
+      <path stroke="url(#right)" opacity="0.30" d="M987 127C1130 127 1166 26 1300 26"/>
+      <path stroke="url(#left)" opacity="0.35" d="M-20 119C134 119 139 132 297 132"/>
+      <path stroke="url(#right)" opacity="0.35" d="M987 132C1130 132 1166 50 1300 50"/>
+      <path stroke="url(#left)" opacity="0.40" d="M-20 143C134 143 139 137 297 137"/>
+      <path stroke="url(#right)" opacity="0.40" d="M987 137C1130 137 1166 74 1300 74"/>
+      <path stroke="url(#left)" opacity="1" d="M-20 167C134 167 139 142 297 142"/>
+      <path stroke="url(#right)" opacity="1" d="M987 142C1130 142 1166 98 1300 98"/>
+      <path stroke="url(#left)" opacity="0.40" d="M-20 191C134 191 139 147 297 147"/>
+      <path stroke="url(#right)" opacity="0.40" d="M987 147C1130 147 1166 122 1300 122"/>
+      <path stroke="url(#left)" opacity="0.35" d="M-20 215C134 215 139 152 297 152"/>
+      <path stroke="url(#right)" opacity="0.35" d="M987 152C1130 152 1166 146 1300 146"/>
+      <path stroke="url(#left)" opacity="0.30" d="M-20 239C134 239 139 157 297 157"/>
+      <path stroke="url(#right)" opacity="0.30" d="M987 157C1130 157 1166 170 1300 170"/>
+      <path stroke="url(#left)" opacity="0.25" d="M-20 263C134 263 139 162 297 162"/>
+      <path stroke="url(#right)" opacity="0.25" d="M987 162C1130 162 1166 194 1300 194"/>
+      <path stroke="url(#left)" opacity="0.20" d="M-20 287C134 287 139 167 297 167"/>
+      <path stroke="url(#right)" opacity="0.20" d="M987 167C1130 167 1166 218 1300 218"/>
+    </g>
+    <g fill="#74f5ff">
+      <circle cx="141" cy="155" r="4.5"/>
+      <circle cx="225" cy="142.5" r="2.5"/>
+      <use xlink:href="#spark" x="221" y="63"/>
+      <use xlink:href="#spark" transform="translate(85 221) scale(.55)"/>
+    </g>
+    <g fill="#bcb3ff">
+      <circle cx="1142" cy="120" r="4.5"/>
+      <circle cx="1054" cy="138.5" r="2.5"/>
+      <use xlink:href="#spark" x="1060" y="219"/>
+      <use xlink:href="#spark" transform="translate(1194 56) scale(.55)"/>
+    </g>
+    <use xlink:href="#lockup" transform="translate(318 54)"/>
+  </g>
+</svg>

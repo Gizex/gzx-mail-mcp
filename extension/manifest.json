@@ -1,8 +1,13 @@
 {
   "manifest_version": 2,
-  "name": "GZX Mail",
+  "name": "GZX Mail MCP for Thunderbird",
   "version": "0.0.0",
-  "description": "Local headless mail, calendar and Owl workflows for GZX Mail MCP",
+  "description": "Connect a local MCP server to Thunderbird for email, calendars and Exchange via Owl. Requires the matching GZX Mail MCP server.",
+  "icons": {
+    "32": "icons/32.png",
+    "64": "icons/64.png",
+    "128": "icons/128.png"
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "gzx-mail@gizex.github.io",

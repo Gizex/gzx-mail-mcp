@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.4.2
+
+- Exclude mail between visible own identities from follow-up candidates, including cross-account mail. Mixed external recipients still count.
+- Separate normal paging (hasMore), incomplete coverage (partial) and synchronization evidence (providerConfirmed).
+- Added a read-only desktop MCP bundle, registry metadata, a reproducible Thunderbird source archive and new add-on icons.
+- Added English and Russian guides, privacy and security information and updated agent instructions.
+
 ## 0.4.1
 
 - Fixed incomplete everyday tool discovery when Codex starts before Thunderbird. Bundled schemas cover startup, while live extension checks still govern each call.

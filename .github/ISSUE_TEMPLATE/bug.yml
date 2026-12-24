@@ -1,0 +1,20 @@
+name: Bug report / Ошибка
+description: Report a reproducible problem with synthetic examples.
+body:
+  - type: markdown
+    attributes:
+      value: "Do not post mail, addresses, credentials, profiles or raw logs. Не публикуйте письма, токены, профиль или полные логи. [Security / Уязвимости](https://github.com/Gizex/gzx-mail-mcp/security/advisories/new)"
+  - type: input
+    id: environment
+    attributes:
+      label: Versions / Версии
+      description: OS, Thunderbird, GZX Mail XPI and server, MCP client, optional Owl
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Как воспроизвести
+      description: Use synthetic data. Include the tool name and expected and actual behavior.
+    validations:
+      required: true

@@ -50,6 +50,8 @@ test("merged cursor pages preserve each mailbox position through ties and cross-
   for(let i=0;i<6;i++){
     const result=await run("mail_search",{...args,cursor});
     assert.ok(result.providerConfirmed);
+    assert.equal(result.partial,false);
+    assert.deepEqual(result.warnings,[]);
     ids.push(...result.messages.map(m=>m.messageId));
     if (!result.hasMore) break;
     cursor=result.nextCursor;
@@ -68,6 +70,8 @@ test("chronological thread pages support changed subjects in an explicit scan wi
   const args={accountId,messageId:rows[20].id,folderPath:"inbox",scanWindow:{startDate,endDate},limit:11};
   const first=await run("mail_thread",{...args,offset:0});
   assert.equal(first.nextOffset,11);
+  assert.equal(first.partial,false);
+  assert.deepEqual(first.warnings,[]);
   const second=await run("mail_thread",{...args,offset:first.nextOffset});
   assert.equal(second.hasMore,false);
   assert.equal(second.messages.at(-1).messageId,"answer@example.org");
@@ -116,6 +120,57 @@ test("calendar failure keeps mail results and retries an HTML placeholder only a
   assert.deepEqual(r.items[0].signals.requests,["Подскажите детали?"]);
 });
 
+test("reviews and digest exclude own visible accounts and aliases but preserve mixed To/Cc",async()=>{
+  const personal="personal@example.org",alias="alias@example.org";
+  const accounts=[{id:accountId,identities:[{email:me}]},
+    {id:"other",identities:[{email:personal},{email:" ALIAS@EXAMPLE.ORG "}]}];
+  const {run,calls}=fixture({
+    inbox:[
+      msg("fromSelf",1,"Status?",{author:'"Name, Self" <PERSONAL@example.org>'}),
+      msg("foreign",2,"Where?",{author:personal+" <"+colleague+">"}),
+      msg("ccOnly",3,"When?",{recipients:colleague,ccList:alias})
+    ],
+    sent:[
+      {...sent("myself",4,"Status?"),recipients:personal,ccList:me},
+      {...sent("alias",5,"Please answer."),recipients:'"Name, Self" <'+alias+'>'},
+      {...sent("decoded",5,"Status?"),recipients:"Иванов, Иван <"+alias+">"},
+      {...sent("mixed",6,"Status?"),recipients:colleague+", Last, First <"+personal+">"},
+      {...sent("cc",7,"Status?"),recipients:alias,ccList:colleague},
+      {...sent("display",8,"Status?"),recipients:personal+" <"+colleague+">"},
+      {...sent("plus",9,"Status?"),recipients:"personal+unknown@example.org"}
+    ]
+  },{listAccounts:()=>accounts});
+  for (const n of ["mail_waiting","mail_followups","mail_unanswered","mail_briefing","inbox_digest"]) {
+    const r=await run(n,period);
+    const ids=n==="inbox_digest" ? r.conversations.filter(c=>c.possibleUnanswered).map(c=>c.latest.messageId) :
+      r.items.map(m=>m.messageId);
+    const wanted=n==="mail_unanswered" ? ["foreign"] : ["plus","display","cc","mixed"];
+    if (n==="inbox_digest" || n==="mail_briefing") wanted.push("foreign");
+    assert.deepEqual(ids,wanted.map(id=>id+"@example.org"),n);
+  }
+  assert.ok(calls.filter(([name])=>name==="listFolders").every(([,a])=>a.accountId===accountId));
+  assert.ok(calls.filter(([name])=>name==="searchMessages").every(([,a])=>a.fullRecipients===true));
+  for (const [,a] of calls.filter(([name])=>name==="getMessages"))
+    assert.ok(a.messages.every(m=>!["myself","alias","fromSelf"].some(id=>m.messageId===id+"@example.org")));
+});
+
+test("hidden addresses are not inferred, missing account identity information is reported",async()=>{
+  const data={sent:[{...sent("check",3,"Can you help?"),recipients:"hidden@example.org"}]};
+  const r=await fixture(data).run("mail_waiting");
+  assert.equal(r.items.length,1);
+  assert.equal(r.partial,false);
+  for (const listAccounts of [
+    ()=>{throw new Error("private detail");},
+    ()=>[{id:"other",identities:[{email:"other@example.org"}]}]
+  ]) {
+    const result=await fixture(data,{listAccounts}).run("mail_waiting");
+    assert.ok(result.partial);
+    assert.equal(result.items.length,1);
+    assert.doesNotMatch(JSON.stringify(result),/private detail|other@example.org/);
+    assert.match(result.warnings.join(" "),/aliases/);
+  }
+});
+
 test("large windows read additional pages and return verifiable candidate offsets", async()=>{
   const {run}=fixture({inbox:Array.from({length:201},(_,i)=>msg("msg"+i,i,"Reply?"))});
   const r=await run("mail_unanswered",{...period,limit:20});
@@ -132,6 +187,7 @@ test("unconfirmed offline searches keep evidence and never claim fresh server da
   const r=await run("mail_search",{accountId,folder:"inbox",query:""});
   assert.equal(r.messages.length,1);
   assert.equal(r.providerConfirmed,false);
+  assert.equal(r.partial,false);
   assert.match(r.warnings.join(" "),/offline/);
 });
 

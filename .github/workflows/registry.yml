@@ -1,0 +1,53 @@
+name: Publish to MCP Registry
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version (X.Y.Z)
+        required: true
+        type: string
+      metadata_sha256:
+        description: Reviewed SHA-256 of server.json from this release
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    if: github.repository == 'Gizex/gzx-mail-mcp' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download the pinned registry CLI
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.41/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo '19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821  publisher.tar.gz' | sha256sum -c -
+          tar -xzf publisher.tar.gz mcp-publisher
+      - name: Validate published release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ inputs.metadata_sha256 }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          bundle="gzx-mail-mcp-$VERSION.mcpb"
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern server.json --pattern "$bundle"
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          echo "$EXPECTED  server.json" | sha256sum -c -
+          gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '.isDraft==false and .isPrerelease==false'
+          sha=$(sha256sum "$bundle" | cut -d ' ' -f 1)
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$bundle"
+          jq -e --arg v "$VERSION" --arg sha "$sha" --arg url "$url" '
+            (.name|ascii_downcase) == "io.github.gizex/gzx-mail-mcp" and .version==$v and
+            (.packages|length)==1 and .packages[0].registryType=="mcpb" and
+            .packages[0].identifier==$url and .packages[0].fileSha256==$sha and
+            (.remotes // [] | length)==0' server.json
+          ./mcp-publisher validate server.json
+      - name: Publish with GitHub OIDC
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json

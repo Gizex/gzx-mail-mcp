@@ -63,7 +63,7 @@ helper("gzx_find_receipt",
 const full=process.env.GZX_MODE==="full";
 const common = new Set(everyday.map(t => t.name));
 const smart=[...agenda(call),...outbound(call,ledger,access.send),...workflows(call),
-  ...insights(call),...documents(call,access.write)];
+  ...insights(call),...(process.env.GZX_MCPB === "1" ? [] : documents(call,access.write))];
 async function available(timeoutMs?: number) {
   const raw=entries(await catalog(timeoutMs),access,call,ledger);
   return full ? raw : raw.filter(e=>common.has(e.tool.name));

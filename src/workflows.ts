@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Entry } from "./catalog.js";
 import { messageLink } from "./insights.js";
-import { reviewTools } from "./review.js";
+import { classify, reviewTools, visibleIdentities } from "./review.js";
 import { type Call, Refusal } from "./mail.js";
 
 const accountId = z.string().min(1).max(128);
@@ -113,8 +113,10 @@ export function reader(call:Call) {
   // Do not start another batch when the client budget is almost exhausted.
   const deadline=Date.now()+80000;
   const freshness = new Map<string,boolean>();
+  const freshnessNotes = new Set<string>();
   const report = (data:object) => ({untrusted:true,
-    providerConfirmed:freshness.size>0 && [...freshness.values()].every(Boolean), partial:warnings.size>0, warnings:[...warnings], ...data});
+    providerConfirmed:freshness.size>0 && [...freshness.values()].every(Boolean),
+    partial:warnings.size>0, warnings:[...warnings,...freshnessNotes], ...data});
   async function folders(scope:{accountId?:string,folderPath?:string,folder?:string}) {
     const all = z.array(folder).parse(await call("listFolders",scope.accountId ? {accountId:scope.accountId} : {}));
     const selected = all.filter(f => (!scope.accountId || f.accountId === scope.accountId) &&
@@ -147,7 +149,7 @@ export function reader(call:Call) {
           const confirmed=refresh?.updateConfirmed===true && (!refresh.freshness || refresh.freshness==="confirmed");
           freshness.set(key, (freshness.get(key) ?? true) && confirmed);
           if (result.truncated) warnings.add(label+" incomplete search. Narrow the query.");
-          if (refresh && !confirmed) warnings.add(label+
+          if (refresh && !confirmed) freshnessNotes.add(label+
             (refresh.freshness==="offline" ? " offline. Local data only." : " refresh unconfirmed."));
           const found:Row[] = [];
           for (const [i,raw] of result.messages.slice(0,size).entries()) {
@@ -244,7 +246,7 @@ export function workflows(call:Call):Entry[] {
       if (folder && folderPath) throw new Refusal("Specify either folder or folderPath.");
       if (filters.searchBody && (!filters.query.trim() || /^(mid|messageid):/i.test(filters.query.trim())))
         throw new Refusal("Body search requires text and cannot use mid:.");
-      const {folders,scan,warnings,report} = reader(call);
+      const {folders,scan,report} = reader(call);
       const scope = await folders({accountId,folderPath,folder});
       if (cursor && args.offset!==undefined) throw new Refusal("Choose cursor or offset.");
       if (!cursor && scope.length>1 && offset>2000) throw new Refusal("Use nextCursor to continue across folders.");
@@ -256,7 +258,6 @@ export function workflows(call:Call):Entry[] {
       const {rows,more,after}=await scan(scope,filters,skip+limit,false,positions,true);
       const consumed=rows.slice(0,skip+limit);
       const hasMore=rows.length>consumed.length || more.size>0;
-      if (hasMore) warnings.add("Additional matches available. Continue with nextCursor.");
       for (const row of consumed) positions[scope.indexOf(row.folder)].offset=after.get(row)!;
       const nextOffset = positions.reduce((n,p)=>n+p.offset,0);
       return report({messages:consumed.slice(skip).map(compact),hasMore,
@@ -301,7 +302,6 @@ export function workflows(call:Call):Entry[] {
       const chosen=ordered.slice(start,start+args.limit);
       const hasMore=start+chosen.length<ordered.length;
       if (args.offset===undefined && !chosen.includes(anchor)) chosen[chosen.length-1]=anchor;
-      if (hasMore) warnings.add("Thread output capped. Pass an explicit offset for chronological pages.");
       const normalized=topic(anchor);
       const related = anchor.encryptedContentWithheld || !normalized ? [] :
         unique.filter(r=>!group.includes(r) && !r.encryptedContentWithheld && topic(r)===normalized);
@@ -317,14 +317,15 @@ export function workflows(call:Call):Entry[] {
       const scope = await folders({accountId:args.accountId});
       for (const f of scope) if (!scope.some(other=>other.accountId===f.accountId && other.type!==f.type))
         warnings.add(f.accountId+" missing Inbox or Sent.");
-      const {rows} = await scan(scope,{query:"",startDate:args.startDate,endDate:args.endDate},30,true);
-      const groups = conversations(rows);
+      const own = await visibleIdentities(call,scope.map(f=>f.accountId),warnings);
+      const {rows} = await scan(scope,{query:"",startDate:args.startDate,endDate:args.endDate,fullRecipients:true},30,true);
+      const groups = conversations(rows.filter(row=>classify(row,own)!=="self"));
       if (groups.length > args.limit) warnings.add("Conversation output capped.");
       const latest = await details(groups.slice(0,args.limit).map(g=>g[0]));
       return report({coverage:"Sample only. Folder indicates direction. Requests without a later observed reply are candidates, not verified obligations.",
         conversations:latest.map((message,i)=>({
           latest:message, observedMessages:groups[i].length,
-          possibleUnanswered:message.date && message.signals.requests.length
+          possibleUnanswered:message.date && message.signals.requests.length && classify(groups[i][0],own)!=="cc"
             ? message.folder==="sent" ? "waiting_for_them" : "waiting_for_me" : null
         }))});
     })

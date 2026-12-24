@@ -19,6 +19,8 @@ for version, path in [(meta['version'],base/'profile/extensions/gzx-mail@gizex.g
         z.writestr('buildinfo.json',json.dumps(dict(version=version)))
         manifest = json.loads(Path('extension/manifest.json').read_text())
         manifest['version'] = version
+        for icon in manifest.get('icons',{}).values():
+            if version!='99.1.1' or icon!=omit: z.writestr(icon,b'icon')
         z.writestr('manifest.json',json.dumps(manifest))
         for file in ['mcp_server/api.js','mcp_server/schema.json','tool-access.js','background.js',
                      'options.html','options.js','httpd.sys.mjs','LICENSE']:
@@ -107,7 +109,7 @@ test("update refuses profile mismatch, changed skill, invalid digest and active 
 
 test("even matching checksums cannot install incomplete packages or new lifecycle hooks", t=>{
   for(const [omit,pattern] of [["dist/outbound.js",/Incomplete release package/],
-      ["mcp_server/api.js",/Cannot inspect/],["altered scripts",/dependencies changed/]]) {
+      ["icons/128.png",/Cannot inspect/],["mcp_server/api.js",/Cannot inspect/],["altered scripts",/dependencies changed/]]) {
     const {run,bundle,backup}=fixture(t,omit);
     const result=run("update","--bundle",bundle,"--apply");
     assert.equal(result.status,1);
