@@ -727,6 +727,29 @@
               return envelope.startsWith(">") && message.endsWith("\r") ? message + "\n" : message;
             }
 
+            // Owl can serve its offline mbox record through streamMessage too.
+            // The escaped separator consumes one byte of the recorded length,
+            // leaving the last CR without its LF. Match only Owl's store framing.
+            function normalizeOwlStream(raw, hdr) {
+              try {
+                if (!raw.startsWith(">From - ") || !raw.endsWith("\r") ||
+                    !["owl", "owl-ews", "owl-eas", "owl-graph"].includes(hdr.folder.server.type) ||
+                    raw.length !== hdr.offlineMessageSize ||
+                    !(hdr.flags & Ci.nsMsgMessageFlags.Offline) || (hdr.flags & Ci.nsMsgMessageFlags.Partial) ||
+                    hasRecordedEncryption(hdr)) return raw;
+                const prefix = /^>From - [A-Za-z]{3} [A-Za-z]{3} \d{2} \d{4} \d{2}:\d{2}:\d{2}\r\nX-Mozilla-Status: 0001\r\nX-Mozilla-Status2: 00000000\r\n/;
+                if (!prefix.test(raw)) return raw;
+                const candidate = normalizeStoredMessageCopy(raw);
+                const split = findRawMimeHeaderBodySplit(candidate);
+                if (!split || !hdr.messageId) return raw;
+                const ids = parseRawMimeHeaders(split.header)["message-id"];
+                if (ids?.length !== 1 || normalizeHeaderMessageId(ids[0]) !== hdr.messageId) return raw;
+                return candidate;
+              } catch {
+                return raw;
+              }
+            }
+
             // Reads a message stream fully, looping on stream.available() to handle
             // mbox-stored messages where msgHdr.offlineMessageSize/messageSize can
             // underreport (observed at ~56% of true size for locally-injected mbox
@@ -929,6 +952,7 @@
                             throw messageBodyUnavailableError(new Error(`raw message fetch failed (status 0x${status.toString(16)})`));
                           }
                           if (!raw) throw new Error(MESSAGE_STREAM_ZERO_ERROR);
+                          raw = normalizeOwlStream(raw, msgHdr);
                           request = null;
                           settle(null);
                         } catch (error) {
@@ -2017,6 +2041,7 @@
             // BEGIN MESSAGE READ TOOLS
             function getMessageReadPrivacyResult({ msgHdr, rawSafety, structuredProtected }) {
               if (isPrivacyOptInEnabled(PREF_ALLOW_ENCRYPTED_MESSAGES)) return null;
+              if (msgHdr && hasRecordedEncryption(msgHdr)) return encryptedMessagePlaceholder(msgHdr);
               if (rawSafety !== undefined && rawSafety !== "clear") {
                 return encryptedMessagePlaceholder(msgHdr, rawSafety === "unknown");
               }

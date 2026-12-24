@@ -6,12 +6,12 @@ Exchange uses your existing Owl session. No other MCP server is required.
 
 ## Get started
 
-Download the [matching XPI and Node package](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.3.0).
+Download the [matching XPI and Node package](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.3.1).
 Install the XPI in Thunderbird after reviewing its privileged Experiment access.
 Keep Thunderbird running. With Node 22.18+ in a stable directory, run
 
 ```sh
-npm install --ignore-scripts ./gzx-mail-mcp-0.3.0.tgz
+npm install --ignore-scripts ./gzx-mail-mcp-0.3.1.tgz
 npx --no-install gzx-mail-mcp setup --client codex
 ```
 
