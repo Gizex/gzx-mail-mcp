@@ -43,7 +43,7 @@ test("native host registration is idempotent and refuses a different launcher (m
         ? cp.spawnSync(process.env.ComSpec,["/d","/c","host.bat"],{cwd:process.env.USERPROFILE+"/.gzx-mail-native",windowsHide:true,input:"",timeout:5000})
         : cp.spawnSync(launcher,[],{input:"",timeout:5000});
       assert.equal(launched.status,0,launched.stderr.toString());
-      assert.deepEqual(JSON.parse(launched.stdout.subarray(4)),{type:"ready",protocol:1});
+      assert.deepEqual(JSON.parse(launched.stdout.subarray(4)),{type:"ready",protocol:1,full:true});
       const original = readFileSync(launcher);
       writeFileSync(launcher,"other");
       assert.throws(registerNativeHost);
@@ -85,7 +85,7 @@ test("native messaging roundtrip, scope isolation, limits and session cleanup", 
     }
   });
   assert.equal(await Promise.race([once(host.stdout,"data").then(() => "ready"),exit.then(() => "closed")]),"ready");
-  assert.deepEqual(requests,[{type:"ready",protocol:1}]);
+  assert.deepEqual(requests,[{type:"ready",protocol:1,full:true}]);
   const duplicate = launch();
   t.after(() => duplicate.kill());
   assert.equal((await once(duplicate,"exit"))[0],1);

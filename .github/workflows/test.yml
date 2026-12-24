@@ -21,9 +21,15 @@ jobs:
       - run: npm test
       - run: node scripts/store.mjs
       - run: node --check extension/mcp_server/api.js
-      - run: node scripts/package.mjs
       - run: python3 scripts/bundle.py
       - run: python3 test/bundle.py
+      - name: Verify independent review archive
+        run: |
+          unzip -q dist/store/GZX-Mail-Source.zip -d "$RUNNER_TEMP/review"
+          (cd "$RUNNER_TEMP/review" && node scripts/store.mjs)
+          cmp dist/store/GZX-Mail-MCP.xpi "$RUNNER_TEMP/review/dist/store/GZX-Mail-MCP.xpi"
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: python3 scripts/store-setup.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gzx-mail-distribution
@@ -31,24 +37,7 @@ jobs:
           path: |
             dist/*.mcpb
             dist/server.json
-            dist/*-source.zip
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: gzx-mail-extension
-          path: dist/*.xpi
-      - run: npm pack --ignore-scripts
-      - name: Check archive paths against the updater
-        run: |
-          tar -tzf gzx-mail-mcp-*.tgz | node --input-type=module -e '
-            import { packageFile } from "./dist/upgrade-bundle.js";
-            import { readFileSync } from "node:fs";
-            for (const entry of readFileSync(0, "utf8").trim().split("\n")) {
-              if (!entry.startsWith("package/") || !packageFile(entry.slice(8))) throw Error(entry);
-            }'
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: gzx-mail-node
-          path: gzx-mail-mcp-*.tgz
+            dist/store/*
   release:
     if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-') && github.event_name == 'push'
     needs: test
@@ -66,19 +55,19 @@ jobs:
         run: |
           set -eu
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          XPI="gzx-mail-${TAG#v}.xpi"
-          CLI="gzx-mail-mcp-${TAG#v}.tgz"
-          sha256sum "$XPI" "$CLI" > SHA256SUMS
+          test "$(jq -r .version server.json)" = "${TAG#v}"
+          mv store/GZX-Mail-{MCP.xpi,Source.zip,Setup-Windows.zip} .
           BUNDLE="gzx-mail-mcp-${TAG#v}.mcpb"
-          SOURCE="gzx-mail-${TAG#v}-source.zip"
-          sha256sum "$BUNDLE" "$SOURCE" server.json > EXTRAS.sha256
+          sha256sum GZX-Mail-MCP.xpi GZX-Mail-Setup-Windows.zip GZX-Mail-Source.zip "$BUNDLE" server.json > SHA256SUMS
           cat > notes.md <<'NOTES'
-          **Start here** · [English](https://github.com/Gizex/gzx-mail-mcp#readme) · [Русский](https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/README-ru.md)
+          **[Setup · Установка](https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/store.md)**
 
-          1. Install the **.xpi** in Thunderbird 162.x.
-          2. Choose **.tgz** for Node setup or **.mcpb** for a compatible desktop client. Use the same release for both parts.
-          3. Keep Thunderbird running and try `listAccounts`.
+          1. Install GZX-Mail-MCP.xpi in Thunderbird 162.x. Disable the old 0.4 extension if present.
+          2. Extract GZX-Mail-Setup-Windows.zip and run setup.cmd with Codex and Thunderbird closed.
+          3. Open GZX Mail settings in Thunderbird and choose access. Full profile includes all accounts, address books and calendars. Write and send are separate opt-ins. Restart Codex.
 
-          The source ZIP is for add-on review. SHA256SUMS covers the paired updater. EXTRAS.sha256 covers the bundle, registry metadata and review archive.
+          Установите XPI, распакуйте ZIP для Windows и запустите setup.cmd при закрытых Codex и Thunderbird. В настройках GZX Mail выберите доступ. Для отправки через Owl включите полный профиль и разрешите отправку. Учитывайте, что команды могут выполняться без подтверждения.
+
+          The optional MCPB client is read-only and requires a registered host. The source ZIP is for review. Store approval is independent of GitHub.
           NOTES
-          gh release create "$TAG" "$XPI" "$CLI" SHA256SUMS "$BUNDLE" "$SOURCE" server.json EXTRAS.sha256 --verify-tag --repo "$GITHUB_REPOSITORY" --title "GZX Mail MCP for Thunderbird $TAG" --notes-file notes.md --generate-notes
+          gh release create "$TAG" GZX-Mail-MCP.xpi GZX-Mail-Setup-Windows.zip GZX-Mail-Source.zip "$BUNDLE" server.json SHA256SUMS --verify-tag --repo "$GITHUB_REPOSITORY" --title "GZX Mail MCP for Thunderbird $TAG" --notes-file notes.md

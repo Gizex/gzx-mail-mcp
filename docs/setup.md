@@ -1,3 +1,5 @@
+> **Legacy 0.4.x only.** For 0.6.0 see [installation, access and rollback](store.md). The old updater cannot switch extension IDs.
+
 # Set up GZX Mail MCP
 
 Use Node 22.18+ on the machine running Thunderbird. From a checkout, run

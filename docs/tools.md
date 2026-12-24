@@ -2,10 +2,7 @@
 
 ## Everyday mode
 
-With send and write enabled the default view has 31 tools. The advanced view
-uses `GZX_MODE=full` and exposes 81 including the original low-level tools.
-The desktop MCPB exposes 25 read-only or preview tools and excludes the document worker.
-The active catalog depends on local permissions and the installed extension.
+Selected sources expose 14 read-only tools. Full profile uses the full catalog by default. With sending and changes enabled, set `GZX_MODE=everyday` for 31 tools. A client may need a restart to refresh its catalog. The optional MCPB restricts its client to reading and previews and excludes the document worker.
 
 | Request | Tools and boundaries |
 |---|---|

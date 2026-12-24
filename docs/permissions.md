@@ -1,3 +1,5 @@
+> **Legacy 0.4.x only.** For 0.6.0 see [installation, access and rollback](store.md). The old updater cannot switch extension IDs.
+
 # Scoped operation permissions
 
 The optional string preference `extensions.gzx-mail-mcp.permissions` in

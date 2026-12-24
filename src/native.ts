@@ -12,7 +12,7 @@ const nativeName = "io.github.gizex.gzx_mail";
 const script = fileURLToPath(import.meta.url);
 const home = join(homedir(), ".gzx-mail-native");
 const session = join(home, "session.json");
-const requestLimit = 1024 * 1024 - 1, responseLimit = 16 * 1024 * 1024;
+const requestLimit = 1024 * 1024 - 1, responseLimit = 64 * 1024 * 1024;
 const bad = () => new Error("Invalid native message");
 const offline = () => new Error("Open Thunderbird and connect GZX Mail in add-on settings.");
 
@@ -251,7 +251,7 @@ async function runHost() {
   process.once("exit",() => {
     try { if (readSession().pid === process.pid) unlinkSync(session); } catch {}
   });
-  process.stdout.write(frame(Buffer.from(JSON.stringify({type:"ready",protocol:1}))));
+  process.stdout.write(frame(Buffer.from(JSON.stringify({type:"ready",protocol:1,full:true}))));
   for await (const data of frames(process.stdin,responseLimit)) {
     const reply = JSON.parse(data.toString("utf8"));
     const target = pending.get(reply?.id);
@@ -265,3 +265,6 @@ async function runHost() {
 if (process.argv[1] && resolve(process.argv[1]) === script && process.argv[2] === "--host") {
   runHost().then(() => process.exit(0),() => process.exit(1));
 }
+
+if (import.meta.main && process.argv[2] === "--register") registerNativeHost();
+if (import.meta.main && process.argv[2] === "--unregister") unregisterNativeHost();

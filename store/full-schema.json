@@ -1,0 +1,30 @@
+[
+  {
+    "namespace": "gzxFull",
+    "description": "Privileged Thunderbird operations in explicitly authorized full-profile mode.",
+    "functions": [
+      {
+        "name": "rpc",
+        "type": "function",
+        "async": true,
+        "parameters": [
+          { "name": "method", "type": "string" },
+          { "name": "params", "type": "any" },
+          { "name": "grants", "type": "any" }
+        ]
+      },
+      {
+        "name": "clear",
+        "type": "function",
+        "async": true,
+        "parameters": []
+      },
+      {
+        "name": "setSendLaterInfo",
+        "type": "function",
+        "async": true,
+        "parameters": [{ "name": "info", "type": "any", "optional": true }]
+      }
+    ]
+  }
+]

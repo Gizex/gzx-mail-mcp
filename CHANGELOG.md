@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.6.0
+
+- One Thunderbird extension for selected-source reading and opt-in full access. Explicit changes and sending controls, including Exchange through Owl.
+- Native messaging, session-bound calls and catalog updates when permissions change. No HTTP listener in the distributed XPI.
+- Windows setup includes Node.js, migration for known Codex configurations and rollback. Use [the migration guide](docs/store.md) before updating.
+
+
 ## 0.4.2
 
 - Exclude mail between visible own identities from follow-up candidates, including cross-account mail. Mixed external recipients still count.

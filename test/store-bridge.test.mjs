@@ -6,16 +6,19 @@ import {tmpdir,endianness} from "node:os";
 import {join} from "node:path";
 import {spawn} from "node:child_process";
 import {once} from "node:events";
+import {webcrypto as crypto} from "node:crypto";
+import {everyday} from "../dist/everyday.js";
+import {ToolListChangedNotificationSchema} from "@modelcontextprotocol/sdk/types.js";
 import {Client} from "@modelcontextprotocol/sdk/client/index.js";
 import {StdioClientTransport} from "@modelcontextprotocol/sdk/client/stdio.js";
 
-test("Reader consent, stdio, native host, background and revocation",{timeout:20000},async t=>{
+test("Native consent, stdio, scope changes, Owl dispatch and revocation",{timeout:30000},async t=>{
   const home=mkdtempSync(join(tmpdir(),"gzx-bridge-"));
   const env={...process.env,HOME:home,USERPROFILE:home,GZX_ALLOW_SEND:"1",GZX_MODE:"full"};
   const event=()=>({addListener(fn){this.run=fn;}});
   const changed=event(), messages=event();
   let grants, host, exited, ready, release, entered;
-  const online=new Promise(resolve=>ready=resolve);
+  let online=new Promise(resolve=>ready=resolve);
   const reading=new Promise(resolve=>entered=resolve);
   const runtime={onMessage:messages,onInstalled:event(),connectNative(name){
     assert.equal(name,"io.github.gizex.gzx_mail");
@@ -43,16 +46,35 @@ test("Reader consent, stdio, native host, background and revocation",{timeout:20
     return port;
   }};
   const client=new Client({name:"fixture",version:"1"});
+  let notified;
+  client.setNotificationHandler(ToolListChangedNotificationSchema,()=>notified?.());
+  const toolsChanged=new Promise(resolve=>notified=resolve);
   t.after(async()=>{
+    grants=undefined;
+    changed.run({grants:{}},"local");
     await client.close();
     host?.kill();
     await exited;
     rmSync(home,{recursive:true,force:true});
   });
+  const calls=[];
+  const identity={id:"id1",email:"user@example.org"};
   const browser={runtime,storage:{local:{get:async()=>({grants})},onChanged:changed},
+    gzxFull:{clear:async()=>{},setSendLaterInfo:async()=>{},rpc:async(method,params)=>{
+      if (method==="tools/list") return {tools:[...everyday,...["sendMail","listFolders","createContact"]
+        .map(name=>({name,inputSchema:{type:"object"}}))]};
+      calls.push(params.name);
+      const values={
+        listAccounts:[{id:"account1",type:"owl",identities:[identity]}],
+        dryRunCompose:{wouldSucceed:true,mode:"direct-send",resolvedIdentity:identity,
+          recipients:{to:1,cc:0,bcc:0},isHtml:false,blockers:[],warnings:[],attachments:[]},
+        sendMail:{success:true,message:"Message sent"}
+      };
+      return {content:[{type:"text",text:JSON.stringify(values[params.name])}]};
+    }},
     accounts:{list:async()=>["a","b"].map(id=>({id,identities:[]}))},
     gzxCalendar:{listCalendars:async()=>{entered();await new Promise(r=>release=r);return [{id:"secret"}];}}};
-  const context=vm.createContext({browser,setTimeout,clearTimeout});
+  const context=vm.createContext({browser,setTimeout,clearTimeout,setInterval,clearInterval,crypto});
   for(const file of ["mail","calendar","background"])
     vm.runInContext(readFileSync("store/"+file+".js","utf8"),context);
   await client.connect(new StdioClientTransport({command:process.execPath,args:["dist/store-server.js"],env}));
@@ -61,10 +83,11 @@ test("Reader consent, stdio, native host, background and revocation",{timeout:20
   assert(!names.includes("sendMail"));
   assert(!host);
   const invoke=name=>client.callTool({name,arguments:{}});
-  assert((await invoke("listAccounts")).isError);
+  assert.match((await invoke("listAccounts")).content[0].text,/update the add-on/);
   grants={accountIds:["a"],calendarIds:["secret"]};
   changed.run({grants:{}},"local");
   await online;
+  await toolsChanged;
   assert.equal((await messages.run({type:"status"})).connected,true);
   assert.deepEqual(JSON.parse((await invoke("listAccounts")).content[0].text),[{id:"a",identities:[]}]);
   const result=invoke("listCalendars");
@@ -74,4 +97,46 @@ test("Reader consent, stdio, native host, background and revocation",{timeout:20
   release();
   assert((await result).isError);
   assert.equal((await messages.run({type:"status"})).connected,false);
+  async function select(write,send) {
+    grants=undefined;
+    changed.run({grants:{}},"local");
+    await exited;
+    online=new Promise(resolve=>ready=resolve);
+    grants={accountIds:[],calendarIds:[],full:true,write,send};
+    changed.run({grants:{}},"local");
+    await online;
+    return (await client.listTools()).tools.map(t=>t.name);
+  }
+  const readonly=await select(false,false);
+  assert(readonly.includes("gzx_owl_preflight"));
+  assert(!readonly.includes("gzx_owl_send") && !readonly.includes("saveDraft"));
+  assert((await invoke("sendMail")).isError);
+  assert.deepEqual(calls,[]);
+  const writes=await select(true,false);
+  assert(writes.includes("createContact") && !writes.includes("sendMail"));
+  const all=await select(true,true);
+  assert(all.includes("sendMail") && all.includes("gzx_owl_send") && all.includes("updateEvent"));
+  async function toolsFor(extra) {
+    const companion=new Client({name:"fixture",version:"1"});
+    try {
+      await companion.connect(new StdioClientTransport({command:process.execPath,args:["dist/store-server.js"],
+        env:{...env,...extra}}));
+      return (await companion.listTools()).tools.map(t=>t.name);
+    } finally { await companion.close(); }
+  }
+  assert.equal((await toolsFor({GZX_MODE:"everyday"})).length,31);
+  const restricted=await toolsFor({GZX_MCPB:"1",GZX_ALLOW_WRITE:"0",GZX_ALLOW_SEND:"0"});
+  assert(!restricted.includes("sendMail") && !restricted.includes("saveDraft") && !restricted.includes("gzx_documents"));
+  const enabled=await toolsFor({GZX_MCPB:"1",GZX_ALLOW_WRITE:"1",GZX_ALLOW_SEND:"1"});
+  assert(enabled.includes("sendMail") && enabled.includes("saveDraft") && !enabled.includes("gzx_documents"));
+  const send=()=>client.callTool({name:"gzx_owl_send",arguments:{
+    accountId:"account1",identityId:identity.id,from:identity.email,to:"fixture@example.org",
+    subject:"Fixture",body:"Not a real message",requestId:"9429ed75-52fa-42a8-8045-9894a99917bb"
+  }});
+  assert.equal(JSON.parse((await send()).content[0].text).status,"submitted");
+  assert.deepEqual(calls,["listAccounts","dryRunCompose","sendMail"]);
+  assert.match((await send()).content[0].text,/Duplicate request/);
+  await select(false,false);
+  assert((await send()).isError);
+  assert.equal(calls.filter(name=>name==="sendMail").length,1);
 });

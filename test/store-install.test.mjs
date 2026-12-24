@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { configure } from "../scripts/store-install.mjs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { configure, stageInstall } from "../scripts/store-install.mjs";
 
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(),"store setup-"));
@@ -63,4 +63,33 @@ test("concurrent config edit aborts registration without overwriting the edit",a
   await assert.rejects(setup(),/EEXIST/);
   assert.equal(host.active,false);
   assert.equal(readFileSync(config,"utf8"),"# concurrent edit");
+});
+
+test("a matching store block can move before a new table and still roll back",async t => {
+  const {setup,config} = fixture(t);
+  const suffix = '[mcp_servers.other]\ncommand = "other"\n';
+  await setup();
+  const installed = readFileSync(config,"utf8") + suffix;
+  writeFileSync(config,installed);
+  await setup();
+  assert.equal(readFileSync(config,"utf8"),installed);
+  await setup(true);
+  assert.equal(readFileSync(config,"utf8"),suffix);
+});
+
+test("stage validates existing files and does not replace a custom installation", t => {
+  const {dir} = fixture(t);
+  const source = join(dir,"проверка GZX"), target = join(dir,"GZX Mail");
+  mkdirSync(join(source,"dist"),{recursive:true});
+  for (const file of ["install.mjs","node.exe","dist/native.js","dist/store-server.js","package.json"])
+    writeFileSync(join(source,file),"fixture");
+  let runs = 0;
+  const install = () => stageInstall(source,target,"setup",()=>{runs++;},true);
+  install();
+  install();
+  const entry = join(target,"dist","native.js");
+  writeFileSync(entry,"custom");
+  assert.throws(install,/different/);
+  assert.equal(readFileSync(entry,"utf8"),"custom");
+  assert.equal(runs,2);
 });

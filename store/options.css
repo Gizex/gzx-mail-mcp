@@ -44,7 +44,12 @@ section:first-of-type::before {
 #status { margin-inline-start: auto; font-weight: 600; font-size: .88rem; }
 #status[data-state=connected] { color: var(--good); }
 #status[data-state=connected]::before { content: "✓ "; }
-#status[data-state=offline], #warning, #revoke { color: var(--alert); }
+#status[data-state=offline], #status[data-state=upgrade], #warning, #revoke, #risk { color: var(--alert); }
+#active { font-weight: 600; color: var(--ink); }
+#revoke { font-size: .88rem; margin-inline-start: auto; }
+#permissions small { display: block; font-size: .9rem; }
+#permissions input { align-self: start; margin-top: .17rem; }
+#risk { margin-top: .7rem; }
 #retry { margin-top: .75rem; }
 a { color: var(--accent); text-underline-offset: .18em; font-weight: 600; font-size: .92rem; }
 a:hover { text-decoration-thickness: .14em; }

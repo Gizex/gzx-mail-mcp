@@ -14,7 +14,8 @@ OUT = ROOT / "dist/store"
 NODE = "node-v24.24.0-win-x64"
 # https://nodejs.org/dist/v24.24.0/SHASUMS256.txt
 DIGEST = "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
-MODULES = ("store-server", "native", "agenda", "workflows", "insights", "review", "mail")
+MODULES = ("store-server", "native", "agenda", "workflows", "insights", "review", "mail",
+           "catalog", "everyday", "outbound", "documents", "updates", "helpers")
 
 
 def runtime():
@@ -38,12 +39,15 @@ def build():
     files = runtime()
     files["LICENSE"] = (ROOT / "LICENSE").read_bytes()
     files["install.mjs"] = (ROOT / "scripts/store-install.mjs").read_bytes()
+    for name in ("scripts/documents.py", "scripts/requirements.txt"):
+        files[name] = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
     for module in MODULES:
         name = f"dist/{module}.js"
         files[name] = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
     pkg = json.loads((ROOT / "package.json").read_bytes())
-    files["package.json"] = json.dumps({k: pkg[k] for k in
-                                       ("name", "version", "type", "license", "dependencies")}).encode()
+    package = {k: pkg[k] for k in ("name", "type", "license", "dependencies")}
+    package["version"] = "0.6.0"
+    files["package.json"] = json.dumps(package).encode()
     with TemporaryDirectory() as directory:
         stage = Path(directory)
         for name in ("package.json", "package-lock.json"):
@@ -62,7 +66,7 @@ def build():
     with ZipFile(target, "w") as archive:
         for name, content in sorted(files.items()):
             archive.writestr(ZipInfo("app/" + name), content, compress_type=ZIP_DEFLATED)
-        for command in ("setup", "rollback"):
+        for command in ("setup", "rollback", "documents"):
             script = (f'@echo off\r\nsetlocal DisableDelayedExpansion\r\n'
                       f'"%~dp0app\\node.exe" "%~dp0app\\install.mjs" {command}\r\n'
                       'set "rc=%errorlevel%"\r\npause\r\nexit /b %rc%\r\n')

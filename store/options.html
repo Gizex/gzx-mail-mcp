@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GZX Mail MCP Reader</title>
+  <title>GZX Mail MCP</title>
   <link rel="stylesheet" href="options.css">
   <script defer src="options.js"></script>
 </head>
@@ -11,7 +11,7 @@
   <main>
     <header>
       <img src="icons/64.png" alt="" width="36" height="36">
-      <strong>GZX Mail MCP Reader</strong>
+      <strong>GZX Mail MCP</strong>
       <button type="button" id="language"></button>
     </header>
     <h1 data-label="title"></h1>
@@ -23,16 +23,44 @@
       <div id="setup">
         <p data-label="install"></p>
         <div class="row">
-          <a data-label="download" href="https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.5.0-beta.1/GZX-Mail-Setup-Windows.zip" target="_blank" rel="noopener noreferrer"></a>
+          <a data-label="download" href="https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.0/GZX-Mail-Setup-Windows.zip" target="_blank" rel="noopener noreferrer"></a>
           <a data-label="guide" href="https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/store.md" target="_blank" rel="noopener noreferrer"></a>
         </div>
       </div>
       <button id="retry" type="button" hidden data-label="retry"></button>
     </section>
     <section>
-      <h2 data-label="access"></h2>
+      <div class="row">
+        <h2 data-label="access"></h2>
+        <button type="button" id="revoke" hidden data-label="revoke"></button>
+      </div>
+      <p id="active"></p>
       <p id="privacy"></p>
       <a data-label="policy" href="https://github.com/Gizex/gzx-mail-mcp/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer"></a>
+      <fieldset id="modes" disabled>
+        <legend data-label="mode"></legend>
+        <label>
+          <input type="radio" name="scope" id="scoped" checked>
+          <span data-label="selected"></span>
+        </label>
+        <label>
+          <input type="radio" name="scope" id="full">
+          <span data-label="full"></span>
+        </label>
+      </fieldset>
+      <fieldset id="permissions" hidden disabled>
+        <legend data-label="actions"></legend>
+        <p id="exposure" data-label="exposure"></p>
+        <label>
+          <input type="checkbox" id="write">
+          <span><strong data-label="write"></strong><small data-label="writeInfo"></small></span>
+        </label>
+        <label>
+          <input type="checkbox" id="send">
+          <span><strong data-label="send"></strong><small data-label="sendInfo"></small></span>
+        </label>
+        <p id="risk" data-label="risk"></p>
+      </fieldset>
       <fieldset id="accountIds" disabled>
         <legend data-label="accounts"></legend>
       </fieldset>
@@ -42,7 +70,6 @@
       <p id="warning" role="alert"></p>
       <div class="row">
         <button type="button" id="apply" disabled data-label="allow" aria-describedby="privacy"></button>
-        <button type="button" id="revoke" hidden data-label="revoke"></button>
       </div>
       <p id="feedback" role="status"></p>
     </section>

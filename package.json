@@ -1,6 +1,6 @@
 {
   "name": "gzx-mail-mcp",
-  "version": "0.4.2",
+  "version": "0.6.0",
   "description": "Thunderbird MCP server for email and calendars with IMAP, CalDAV and Exchange via Owl.",
   "repository": {"type": "git", "url": "git+https://github.com/Gizex/gzx-mail-mcp.git"},
   "homepage": "https://github.com/Gizex/gzx-mail-mcp#readme",
@@ -14,10 +14,10 @@
   },
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "node dist/store-server.js",
     "test": "npm run build && node --test test/*.test.mjs",
     "prepack": "npm run build",
-    "package:xpi": "python scripts/package.py"
+    "package:xpi": "node scripts/store.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

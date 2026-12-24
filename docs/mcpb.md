@@ -1,56 +1,17 @@
-# Read-only MCP bundle · Пакет MCP для чтения
+# Connecting other MCP clients
 
-Use this option with a desktop client that accepts [MCP bundles](https://github.com/modelcontextprotocol/mcpb)
-and provides Node.js 22.18+ or can launch it from PATH. For Codex, Cursor,
-OpenCode, sending mail, writing calendars or processing document contents,
-use the [Node package](setup.md).
+Use the [Windows setup](store.md) for Codex. The optional MCPB is a read-only client for the same extension. It requires an existing local native messaging host. It cannot send, change data or process documents even when the extension allows them. Install the matching .mcpb from [Releases](https://github.com/Gizex/gzx-mail-mcp/releases) in a compatible desktop client. No connection file is needed.
 
-1. Download the XPI, MCPB and `server.json` from the [same release](https://github.com/Gizex/gzx-mail-mcp/releases/latest).
-   Compare the MCPB's SHA-256 with `packages[0].fileSha256` in `server.json`.
-   The checksum checks integrity. Trust the publisher before installing either component.
-2. Back up the Thunderbird profile. In Thunderbird 162.x install the XPI from
-   **Add-ons and Themes → Extensions → ⚙ → Install Add-on From File**.
-   This privileged extension can access profile data. Limit accounts and
-   allowed tools in its options. Keep Thunderbird running.
-3. Import the `.mcpb` in the MCP client on the same computer. For **Thunderbird
-   connection file**, select `gzx-mail-mcp/connection.json` inside the active
-   Thunderbird profile. Find the profile under **Help → Troubleshooting
-   Information → Profile Folder**. Use the roaming profile on Windows.
-   The client passes the absolute path as `GZX_CONNECTION_FILE`. Never copy
-   the file contents into a prompt, bug report or public configuration.
-4. Ask the client to call `listAccounts` and `listCalendars`. A visible tool
-   list alone does not verify the live connection.
+## Manual setup
 
-The bundle includes the server's production npm dependencies. It forces
-read-only mode, even when the host has enabled writes or sending elsewhere.
-Compose tools can only preview. The optional Python document worker is absent.
-Mail and calendar results enter the MCP client and may reach its model provider.
-Review [privacy details](../PRIVACY.md).
+For a client such as Cursor, Claude Desktop or OpenCode, use the installed companion or a persistent checkout. Windows setup registers the host and also configures Codex. To avoid changing Codex, use the following commands instead in the release checkout with Node 22.18+ and npm. Linux and macOS host registration uses Mozilla user directories and requires a Thunderbird installation that can reach them. The end-to-end test platform is Windows x64.
 
-To update or roll back, install both files from the desired release and restart
-the client. Importing `.mcpb` does not update Thunderbird or its extension.
+```sh
+npm ci --ignore-scripts
+npm run build
+node dist/native.js --register
+```
 
-## По-русски
+Install the matching XPI, select access and check Connected. Configure an MCP stdio server named `gzx_mail` with the absolute path to the same Node executable as its command. Use the absolute path to `dist/store-server.js` as the sole argument. This direct client can use all permissions granted to the companion. The optional environment variable `GZX_MODE=everyday` shortens the tool list. It is not an access control. The optional [agent skill](../skills/gzx-mail/SKILL.md) documents safe usage.
 
-Для клиента с поддержкой MCPB и Node.js 22.18+ возьмите XPI, MCPB и
-`server.json` из [одного релиза](https://github.com/Gizex/gzx-mail-mcp/releases/latest).
-Сверьте SHA-256 пакета с `packages[0].fileSha256`. Для Codex, Cursor, OpenCode,
-отправки писем, изменения событий или работы с содержимым документов выберите
-[вариант с Node](setup.md).
-
-1. Сделайте резервную копию профиля Thunderbird 162.x. Установите XPI через
-   **Дополнения и темы → Расширения → ⚙ → Установить дополнение из файла**.
-   У расширения широкие права. Ограничьте доступ к ящикам и инструментам в его
-   настройках. Оставьте Thunderbird запущенным.
-2. На том же компьютере импортируйте `.mcpb` в MCP-клиент. В поле **Thunderbird
-   connection file** выберите `gzx-mail-mcp/connection.json` из действующего
-   профиля. Найти его можно через **Справка → Информация для решения проблем →
-   Папка профиля**. В Windows используйте профиль из Roaming. Клиенту нужен
-   путь к файлу. Его содержимое секретно.
-3. Проверьте подключение вызовами `listAccounts` и `listCalendars`.
-   Пакет блокирует запись и отправку, но поддерживает предпросмотр. Результаты
-   чтения получает клиент и потенциально провайдер модели. Подробнее в
-   [политике конфиденциальности](../PRIVACY.md).
-
-При обновлении или откате установите обе части одной версии и перезапустите
-MCP-клиент. Импорт MCPB не обновляет расширение Thunderbird.
+To remove manual registration, revoke access in Thunderbird, close Thunderbird and the MCP client, run `node dist/native.js --unregister` from the same checkout and remove the client entry. Do this before moving the checkout or switching Node installations. For a Windows setup.cmd installation use rollback.cmd instead.

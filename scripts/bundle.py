@@ -1,4 +1,4 @@
-"""Build the read-only MCPB and its Registry metadata after npm run build."""
+"""Build the native MCPB and its Registry metadata after npm run build."""
 import hashlib
 import json
 from pathlib import Path
@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/Gizex/gzx-mail-mcp"
 NAME = "io.github.Gizex/gzx-mail-mcp"
 TITLE = "GZX Mail for Thunderbird"
-DESCRIPTION = "Read Thunderbird mail and calendars locally, including Exchange via Owl. Requires GZX Mail XPI."
-RUNTIME = ("index", "agenda", "catalog", "documents", "everyday", "insights", "mail",
-           "outbound", "review", "transport", "updates", "workflows")
+DESCRIPTION = "Thunderbird mail, calendars and Exchange via Owl. Requires GZX Mail add-on and native host."
+RUNTIME = ("store-server", "helpers", "agenda", "catalog", "documents", "everyday", "insights", "mail",
+           "outbound", "review", "native", "updates", "workflows")
 
 
 def encode(obj):
@@ -33,15 +33,8 @@ def manifest(pkg):
         "tools_generated": True,
         "compatibility": {"platforms": ["darwin", "linux", "win32"], "runtimes": pkg["engines"]},
         "server": {
-            "type": "node", "entry_point": "readonly.js",
-            "mcp_config": {"command": "node", "args": ["${__dirname}/readonly.js"],
-                           "env": {"GZX_CONNECTION_FILE": "${user_config.connection_file}"}},
-        },
-        "user_config": {
-            "connection_file": {
-                "type": "file", "required": True, "title": "Thunderbird connection file",
-                "description": "Select gzx-mail-mcp/connection.json from the active Thunderbird profile. Never paste the token.",
-            }
+            "type": "node", "entry_point": "client.js",
+            "mcp_config": {"command": "node", "args": ["${__dirname}/client.js"]},
         },
     }
 
@@ -55,8 +48,8 @@ def build():
     metadata = manifest(pkg)
     # Constrain the actual process even when a host inherits full-access variables.
     files = {
-        "readonly.js": b'process.env.GZX_ALLOW_WRITE = "0";\nprocess.env.GZX_ALLOW_SEND = "0";\n'
-                       b'process.env.GZX_MCPB = "1";\ndelete process.env.GZX_MODE;\nawait import("./dist/index.js");\n',
+        "client.js": b'process.env.GZX_ALLOW_WRITE = "0";\nprocess.env.GZX_ALLOW_SEND = "0";\n'
+                     b'process.env.GZX_MCPB = "1";\nawait import("./dist/store-server.js");\n',
         "package.json": encode({key: pkg[key] for key in
                                 ("name", "version", "type", "license", "engines", "dependencies")}),
         "LICENSE": (ROOT / "LICENSE").read_bytes(),
