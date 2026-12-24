@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GZX Mail MCP Reader</title>
+  <link rel="stylesheet" href="options.css">
+  <script defer src="options.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icons/64.png" alt="" width="36" height="36">
+      <strong>GZX Mail MCP Reader</strong>
+      <button type="button" id="language"></button>
+    </header>
+    <h1 data-label="title"></h1>
+    <section>
+      <div class="row">
+        <h2 data-label="host"></h2>
+        <span id="status" role="status"></span>
+      </div>
+      <div id="setup">
+        <p data-label="install"></p>
+        <div class="row">
+          <a data-label="download" href="https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.5.0-beta.1/GZX-Mail-Setup-Windows.zip" target="_blank" rel="noopener noreferrer"></a>
+          <a data-label="guide" href="https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/store.md" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+      </div>
+      <button id="retry" type="button" hidden data-label="retry"></button>
+    </section>
+    <section>
+      <h2 data-label="access"></h2>
+      <p id="privacy"></p>
+      <a data-label="policy" href="https://github.com/Gizex/gzx-mail-mcp/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer"></a>
+      <fieldset id="accountIds" disabled>
+        <legend data-label="accounts"></legend>
+      </fieldset>
+      <fieldset id="calendarIds" hidden disabled>
+        <legend data-label="calendars"></legend>
+      </fieldset>
+      <p id="warning" role="alert"></p>
+      <div class="row">
+        <button type="button" id="apply" disabled data-label="allow" aria-describedby="privacy"></button>
+        <button type="button" id="revoke" hidden data-label="revoke"></button>
+      </div>
+      <p id="feedback" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

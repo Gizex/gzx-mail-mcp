@@ -1,43 +1,28 @@
-# Thunderbird Add-ons submission draft
+# Thunderbird Add-ons submission · GZX Mail MCP Reader
 
-**Status: preparation only.** Install the matching XPI and local server from [GitHub Releases](https://github.com/Gizex/gzx-mail-mcp/releases). GZX Mail targets [Thunderbird Add-ons (ATN)](https://addons.thunderbird.net/), not the Firefox browser. No ATN approval or listing is implied.
-
-## Before submission
-
-The [ATN review policy](https://thunderbird.github.io/atn-review-policy/) requires manual review for this privileged [Experiment](https://developer.thunderbird.net/add-ons/mailextensions/experiments) and message access. Address these open issues before submission.
-
-1. **Transport and consent.** The current bridge uses bearer-authenticated HTTP on IPv4 loopback. ATN requires encryption for sensitive data and HTTPS for tokens. Do not assume a localhost exemption. Resolve transport requirements with reviewers or replace the bridge. Require an explicit first-run choice of what to share before clients can access personal data. Current defaults include all accounts.
-2. **Experiment scope.** Follow the [reviewer guide](https://addons-reviewer-guide.thunderbird.net/add-on-review-guide). Move control logic into the WebExtension and use supported APIs where available. In particular, assess `browser.messages.query` in place of the privileged Gloda search. Document each remaining privileged operation and remove unused permissions.
-3. **Third-party code.** The bundled Mozilla `httpd.sys.mjs` has local safety patches. ATN requires unmodified released libraries. Replace this dependency or resolve its treatment with reviewers without removing size and request checks. Recheck the source archive against the [submission guide](https://webextension-api.thunderbird.net/en/mv2/guides/sourceCodeSubmission.html).
-4. **Distribution.** Test a store-managed XPI update independently of the Node package. The bridge requires matching versions. Confirm that users can restore service after an automatic add-on update. Revise the text below and [privacy policy](../PRIVACY.md) to match the submitted build. Paste the full policy into ATN's privacy field for each locale.
+Submit only **GZX-Mail-Reader.xpi**, ID `gzx-mail-store@gizex.github.io`. This is the separate Reader channel. The full edition remains on GitHub. No store approval is implied. Use the matching language paragraphs of [Reader privacy](../PRIVACY.md) in ATN's privacy fields.
 
 ## English listing
 
-**GZX Mail MCP for Thunderbird**
+**GZX Mail MCP Reader**
+Read selected Thunderbird mail and calendars in Codex. Requires a free local Windows x64 companion.
 
-Connect a trusted AI client to your Thunderbird mail and calendars. Requires the matching local GZX Mail MCP server.
+Find correspondence that might need a reply, look up commitments and check tomorrow’s agenda. Choose which accounts and calendars to share. Revoke access in settings. Reader cannot send mail or edit your mailbox through MCP. It requires full system access for its Thunderbird calendar integration.
 
-Search conversations, find requests that may need a reply, check meeting conflicts and prepare drafts. With additional permissions, clients can send mail, export attachments and edit messages, contacts, filters, tasks and events. Direct actions can run without a review window.
+Requires Thunderbird 162.x and a trusted Windows user account. Install the [companion and setup guide](https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/store.md) separately. Local programs running as your user can request selected data. Your AI client may transmit results to cloud services and may require a paid plan. Search can fetch full messages from your provider. Results may be incomplete. Encrypted bodies are withheld. This beta does not include dedicated Exchange features.
 
-Requires Thunderbird 162.x, Node.js 22.18+ and a client supporting MCP over stdio. GZX Mail is free. Optional Exchange access uses a separately licensed Owl installation. Your AI service may charge for use.
+## Описание
 
-The extension requires full system access. Choose accounts and tools in its options before connecting. The local server passes requested data, including message and attachment contents, to your client. Your client may send it to a cloud model. GZX Mail operates no hosted mailbox service.
+**GZX Mail MCP Reader**
+Читайте выбранную почту и календари Thunderbird в Codex. Нужна бесплатная локальная программа для Windows x64.
 
-## Описание на русском
+Находите переписку, где могли пропустить вопрос, проверяйте обещания и расписание на завтра. Выберите ящики и календари для доступа. Разрешение можно отозвать в настройках. Через MCP нельзя отправлять письма или изменять почту. Для чтения календаря расширению требуется полный системный доступ.
 
-**GZX Mail MCP for Thunderbird**
+Нужен Thunderbird 162.x. Установите [локальную программу по инструкции](https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/store.md#установка). Программы вашей учётной записи Windows смогут запрашивать выбранные данные. ИИ-клиент может передавать их в облако и требовать подписку. При поиске Thunderbird может скачивать письма целиком. Результаты могут быть неполными. Тексты зашифрованных писем скрыты. В бета-версии нет специальных функций Exchange.
 
-Подключите доверенный ИИ-клиент к почте и календарям Thunderbird. Нужен локальный сервер GZX Mail MCP той же версии.
+## Reviewer notes
 
-Ищите переписку, находите вопросы без ответа, проверяйте пересечения встреч и готовьте черновики. С дополнительными разрешениями клиент может отправлять письма, сохранять вложения, изменять сообщения, контакты, фильтры, задачи и встречи. Прямые действия могут выполняться без окна подтверждения.
-
-Нужны Thunderbird 162.x, Node.js 22.18+ и клиент с поддержкой MCP через stdio. GZX Mail бесплатен. Для работы с Exchange нужен Owl с отдельной лицензией. ИИ-сервис может взимать плату.
-
-Расширение запрашивает полный системный доступ. Перед подключением выберите аккаунты и инструменты в настройках. Локальный сервер передаёт клиенту запрошенные данные, в том числе тексты писем и содержимое вложений. Клиент может отправить их облачной модели. У GZX Mail нет собственного облачного сервиса хранения почты.
-
-## Notes for reviewers
-
-- ID `gzx-mail@gizex.github.io`. This fork of [Thunderbird MCP](https://github.com/TKasperczyk/thunderbird-mcp) adds a separate local Node server, Exchange workflows via Owl, calendar comparisons and guarded send previews. See [credits](credits.md).
-- From a release checkout, run `node scripts/package.mjs`. For independent XPI reproduction extract `dist/gzx-mail-<version>-source.zip`, then run `npm ci` and `npm run build` in the extracted directory with Node.js 22.18.0 and npm 10.9.3. Compare the resulting `dist/gzx-mail-<version>.xpi` with the submission. The separate server source is in the matching Git tag.
-- Use a disposable profile with a test mailbox, two synthetic messages and one local calendar event. Follow [setup](setup.md) with default read-only access. Run `gzx-mail-mcp doctor` and call `listAccounts`, `mail_search`, `getMessage` and `calendar_agenda`. Disable `getMessage` in extension options and verify that direct reading fails. Do not send real mail.
-- Supply isolated test access privately to reviewers where necessary, including for Exchange. Never provide real users' credentials or connection files. Include the tested server package, access instructions and details of any external costs.
+- The XPI contains readable source, no third-party libraries or generated code. From the release tag run `node scripts/store.mjs` with Node 22.18. The script packages store/ and the project icons and license without transpilation. To rebuild the separate Windows helper run `npm ci --ignore-scripts`, `npm run build`, then `python scripts/store-setup.py` with Python 3.13. This downloads a checksum-pinned Node.js distribution. See [setup and rollback](store.md).
+- The [standard Thunderbird 162 APIs](https://webextension-api.thunderbird.net/en/mv2/) provide accounts, folders and messages. The sole Experiment lists calendars and reads bounded occurrences because this Thunderbird version lacks a standard calendar interface. It provides no network, filesystem or execution API. The Node companion is separate from the XPI. Native Messaging restricts the host to the Reader ID. No HTTP server, message writes, send or credential access.
+- Use an isolated Windows account with a test Thunderbird profile, local folders containing a synthetic unencrypted email and a local calendar with a test appointment. No paid mailbox or cloud model is required. Start the installed node.exe with dist/store-server.js in an MCP stdio client. Before consent, tool discovery works but reads fail. Grant one account and calendar. Check listAccounts, listFolders, mail_search with query empty and folderPath from listFolders, getMessage with the returned ID and calendar_agenda for the appointment window. Revoke access. Check that reads stop.
+- See [ATN policy](https://thunderbird.github.io/atn-review-policy/) and [reviewer guidance](https://addons-reviewer-guide.thunderbird.net/add-on-review-guide).

@@ -4,6 +4,8 @@
 
 # GZX Mail MCP для Thunderbird
 
+**Впервые подключаете Codex под Windows?** В [бета-версии Reader](store.md#установка) есть чтение почты и календарей, встроенный Node.js и автоматическая настройка. Для отправки и специальных функций Owl используйте полную версию ниже.
+
 Узнайте, кто ждёт вашего ответа, что вы обещали на прошлой неделе и какие письма стоит перечитать перед встречей. GZX Mail подключает ИИ-ассистента к **почте и календарям в вашем Thunderbird**. Работает с уже настроенными аккаунтами, включая Exchange через [Owl](https://www.beonex.com/owl/).
 
 [![Тесты](https://github.com/Gizex/gzx-mail-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/Gizex/gzx-mail-mcp/actions/workflows/test.yml)

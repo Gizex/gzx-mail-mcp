@@ -19,6 +19,7 @@ jobs:
           .venv/bin/python -m pip install --only-binary=:all: -r scripts/requirements.txt
       - run: node scripts/everyday.mjs --check
       - run: npm test
+      - run: node scripts/store.mjs
       - run: node --check extension/mcp_server/api.js
       - run: node scripts/package.mjs
       - run: python3 scripts/bundle.py
@@ -49,7 +50,7 @@ jobs:
           name: gzx-mail-node
           path: gzx-mail-mcp-*.tgz
   release:
-    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-') && github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
     permissions:

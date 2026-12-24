@@ -5,7 +5,7 @@ import { crc32 } from "node:zlib";
 
 // Classic ZIP, stored entries, fixed 1980-01-01 date, ASCII paths and no host metadata.
 // Avoid differing compressor versions in release and reviewer environments.
-function archive(entries) {
+export function archive(entries) {
   const files = [], central = [];
   let offset = 0, directorySize = 0;
   for (const name of [...entries.keys()].sort()) {

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 2,
+  "name": "GZX Mail MCP Reader",
+  "version": "0.5.0b1",
+  "description": "Share selected Thunderbird mail and calendars with a trusted AI client. Requires the local GZX Mail companion. Read only.",
+  "homepage_url": "https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/store.md",
+  "icons": {"32":"icons/32.png","64":"icons/64.png","128":"icons/128.png"},
+  "browser_specific_settings":{"gecko":{"id":"gzx-mail-store@gizex.github.io","strict_min_version":"162.0","strict_max_version":"162.*"}},
+  "background":{"scripts":["mail.js","calendar.js","background.js"]},
+  "options_ui":{"page":"options.html","open_in_tab":true},
+  "permissions":["storage","accountsRead","messagesRead","nativeMessaging"],
+  "experiment_apis":{"gzxCalendar":{"schema":"calendar/schema.json","parent":{"scopes":["addon_parent"],"paths":[["gzxCalendar"]],"script":"calendar/api.js"}}}
+}

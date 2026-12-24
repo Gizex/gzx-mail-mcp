@@ -2,6 +2,18 @@
 
 [English](#english) · [Русский](#русский)
 
+## GZX Mail MCP Reader · separate beta
+
+Reader lists accounts and calendars locally for selection. Only after approval can programs running as your OS user request selected account and identity details, folders, headers, message text and event details including times, titles, locations and participation status. Thunderbird may fetch full messages from your provider even during search. Reader does not request decryption. It uses a privileged calendar API and native messaging to a local companion. Local client connections to the companion use authenticated encryption. Trust every program running as your OS user. Clients may store results or send them to cloud AI services under their own policies.
+
+Reader stores selected IDs in Thunderbird, keeps recent search data in memory and writes private session metadata in ~/.gzx-mail-native. The companion installer registers the host and backs up existing Codex settings locally. GZX runs no collection service and adds no telemetry. Download links open GitHub. Revoke access in Reader settings to stop future sharing. Remove the add-on, run rollback and remove local backups when no longer needed. Contact your client provider to remove data already transferred.
+
+Reader показывает список ящиков и календарей локально. После разрешения программы под вашей учётной записью ОС могут запрашивать сведения о выбранных аккаунтах и адресах, папки, заголовки, тексты писем, названия, время и место встреч и статус участия. При поиске Thunderbird может загружать целые письма с сервера. Reader не запрашивает расшифровку. Для календаря нужен привилегированный API. Расширение связывается с локальной программой через Native Messaging. Локальные подключения клиентов к программе защищены шифрованием с аутентификацией. Клиенты могут сохранять ответы и передавать их облачным ИИ-сервисам по собственным правилам.
+
+Reader сохраняет выбранные идентификаторы в Thunderbird, недавние результаты поиска в памяти, данные сеанса в ~/.gzx-mail-native. Установщик регистрирует программу и локально копирует существующие настройки Codex для отката. У GZX нет сервера сбора данных и телеметрии. Ссылки загрузки ведут на GitHub. Чтобы остановить передачу, отзовите доступ в настройках Reader. Удалите расширение, выполните откат и удалите ненужные резервные копии. Для удаления уже переданных данных обратитесь к поставщику клиента.
+
+## Full edition · Полная версия
+
 ## English
 
 This policy covers the Thunderbird extension, its local Node.js MCP server and the optional document worker. **The agent you connect can receive the contents of your mailbox.** A cloud-based agent may transmit them to its model provider and keep them in conversation history. Check that provider's retention settings and your organization's rules before connecting.
