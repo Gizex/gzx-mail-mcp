@@ -46,7 +46,7 @@ def build():
         files[name] = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
     pkg = json.loads((ROOT / "package.json").read_bytes())
     package = {k: pkg[k] for k in ("name", "type", "license", "dependencies")}
-    package["version"] = "0.6.0"
+    package["version"] = pkg["version"]
     files["package.json"] = json.dumps(package).encode()
     with TemporaryDirectory() as directory:
         stage = Path(directory)
@@ -71,6 +71,13 @@ def build():
                       f'"%~dp0app\\node.exe" "%~dp0app\\install.mjs" {command}\r\n'
                       'set "rc=%errorlevel%"\r\npause\r\nexit /b %rc%\r\n')
             archive.writestr(ZipInfo(command + ".cmd"), script)
+        archive.writestr(ZipInfo("status.cmd"), (
+            '@echo off\r\nsetlocal DisableDelayedExpansion\r\n'
+            '"%~dp0app\\node.exe" -e "if(require(process.argv[1]).version!==require(process.argv[2]).version)process.exit(1)" '
+            '"%LOCALAPPDATA%\\GZX-Mail-Store\\package.json" "%~dp0app\\package.json" 2>nul\r\n'
+            'if errorlevel 1 (\r\n  echo Missing or different companion. Use the matching setup ZIP.\r\n  pause\r\n  exit /b 1\r\n)\r\n'
+            '"%LOCALAPPDATA%\\GZX-Mail-Store\\node.exe" "%LOCALAPPDATA%\\GZX-Mail-Store\\dist\\native.js" --status\r\n'
+            'set "rc=%errorlevel%"\r\npause\r\nexit /b %rc%\r\n'))
     print(target.name, sha256(target.read_bytes()).hexdigest())
 
 

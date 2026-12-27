@@ -1,6 +1,6 @@
 {
   "name": "gzx-mail-mcp",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Thunderbird MCP server for email and calendars with IMAP, CalDAV and Exchange via Owl.",
   "repository": {"type": "git", "url": "git+https://github.com/Gizex/gzx-mail-mcp.git"},
   "homepage": "https://github.com/Gizex/gzx-mail-mcp#readme",

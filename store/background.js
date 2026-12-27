@@ -31,22 +31,37 @@
     port = null;
     old?.disconnect();
   }
+  async function clearDispatcher() {
+    await browser.gzxFull?.clear();
+  }
   async function connect() {
     const current = ++revision;
     stop();
     upgradeRequired = false;
-    await browser.gzxFull?.clear();
-    const {grants} = await browser.storage.local.get("grants");
+    let grants;
+    try {
+      await clearDispatcher();
+      ({grants} = await browser.storage.local.get("grants"));
+    } catch {
+      // A transient startup failure must not leave the bridge offline until
+      // the next settings change. Never reuse grants from an earlier session.
+      retry();
+      return;
+    }
     if (current !== revision || !valid(grants?.accountIds) || !valid(grants.calendarIds)) return;
     const full = grants.full === true;
     const scoped = grants.accountIds.length + grants.calendarIds.length > 0;
     if (full === scoped || (full && (typeof grants.write !== "boolean" || typeof grants.send !== "boolean"))) return;
+    if (full && !browser.gzxFull) { retry(); return; }
     const session = crypto.randomUUID();
     function retry() {
       if (current !== revision) return;
       ++revision;
+      const connectedBeforeStop = connected;
       stop();
-      void browser.gzxFull?.clear();
+      // Invalidate an active dispatcher immediately. Every new connection
+      // also requires a successful clear before it can publish any tools.
+      if (connectedBeforeStop) void clearDispatcher().catch(() => {});
       timer = setTimeout(connect, delay);
       delay = Math.min(60000, delay * 2);
     }

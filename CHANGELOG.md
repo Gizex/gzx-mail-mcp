@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.6.1
+
+- Recover from temporary Thunderbird API and storage failures on startup. Reconnect with fresh permissions without replaying operations.
+- Upgrade the Windows companion from 0.6.0 and restore it on rollback, including installations previously migrated from Reader or 0.4.2.
+- Run status.cmd from the extracted Windows ZIP to check registration, connectivity and grants without displaying mailbox data.
+
 ## 0.6.0
 
 - One Thunderbird extension for selected-source reading and opt-in full access. Explicit changes and sending controls, including Exchange through Owl.

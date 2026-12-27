@@ -1,4 +1,4 @@
-> **Legacy 0.4.x only.** For 0.6.0 see [installation, access and rollback](store.md). The old updater cannot switch extension IDs.
+> **Legacy 0.4.x only.** For 0.6.1 see [installation, access and rollback](store.md). The old updater cannot switch extension IDs.
 
 # Scoped operation permissions
 

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "GZX Mail MCP",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Connect Thunderbird to an MCP client for mail, Exchange via Owl and calendars. Optional write and send access. Local companion required.",
   "homepage_url": "https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/store.md",
   "icons": {"32":"icons/32.png","64":"icons/64.png","128":"icons/128.png"},

@@ -4,7 +4,7 @@
 
 # GZX Mail MCP for Thunderbird
 
-[**Thunderbird extension 0.6.0**](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.0/GZX-Mail-MCP.xpi) · [**Windows x64 setup**](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.0/GZX-Mail-Setup-Windows.zip) · [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/)
+[**Thunderbird extension 0.6.1**](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.1/GZX-Mail-MCP.xpi) · [**Windows x64 setup**](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.1/GZX-Mail-Setup-Windows.zip) · [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/)
 
 Ask your AI assistant who still needs a reply, what you promised last week, or which emails matter for tomorrow’s meeting. GZX Mail connects an MCP client to the **mail and calendars already in Thunderbird**. It uses your existing accounts, including Exchange through [Owl](https://www.beonex.com/owl/).
 

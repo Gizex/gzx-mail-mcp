@@ -1,4 +1,4 @@
-# GZX Mail MCP · Privacy · 0.6.0
+# GZX Mail MCP · Privacy · 0.6.1
 
 [English](#english) · [Русский](#русский) · [Previous versions](#archive)
 

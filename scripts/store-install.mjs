@@ -124,6 +124,18 @@ const beta = {
   "dist/store-server.js":"a3bec00edd52db7d84b45447d11de0a90ac08b985bdf04ee6d83f6971bc979b8",
   "package.json":"d4bade7e5e0a7ee505bc74eb5c9450f5284673a5e06b947934f2bd73da6a3b01"
 };
+// Published Windows companion fingerprints, newest first. An upgraded
+// 0.6.0 installation may itself have a Reader backup beside it.
+const releases = {
+  "0.6.0": {
+    "install.mjs":"2a233006b2deb663ef1c8a74525ea82ae66becf3f546c6a1c7d30dd08d72a22d",
+    "node.exe":beta["node.exe"],
+    "dist/native.js":"a67fcebd7efa1adaf7ed0dd8e4114e4ac38eb25888195c598e0031762f573ef8",
+    "dist/store-server.js":"1cdbcb71565a988c75b823a17b27a7e805adc04433001ae4384020f8ed1f6297",
+    "package.json":"2025cae88b5b925b557bbc52ae20806781babb6907d9dffd03d9781c1bab759e"
+  },
+  "0.5.0-beta.1":beta
+};
 function matches(path, expected) {
   return stat(path)?.isDirectory() && stat(join(path,"dist"))?.isDirectory() &&
     Object.entries(expected).every(([name,digest])=>{
@@ -148,24 +160,29 @@ function documents(target) {
 
 // Keep the native launcher path stable. Windows will refuse a directory
 // rename if an active process holds a conflicting handle.
-export function stageInstall(source,target,command,runChild,allowUpgrade) {
-  const previous = target + ".0.5.0-beta.1";
+export function stageInstall(source,target,command,runChild,allowUpgrade,known=releases) {
+  const versions = Object.keys(known);
+  const backup = versions.find(version => stat(target + "." + version));
   const expected = Object.fromEntries(Object.keys(beta).map(name=>[name,hash(readFileSync(join(source,name)))]));
   if (matches(target,expected)) {
-    if (command === "rollback" && stat(previous)) {
-      if (!matches(previous,beta) || !allowUpgrade) throw Error("Check Reader backup and Codex settings first.");
-      const saved = target + ".0.6.0-" + randomUUID();
+    if (command === "rollback" && backup) {
+      const previous = target + "." + backup;
+      if (!matches(previous,known[backup]) || !allowUpgrade) throw Error("Check companion backup and Codex settings first.");
+      const saved = target + ".0.6.1-" + randomUUID();
       renameSync(target,saved);
       try { renameSync(previous,target); }
       catch (error) { renameSync(saved,target); throw error; }
-      console.log("Reader restored. Restart Thunderbird and Codex. Newer files kept at",saved);
+      console.log("Restored",backup,"Restart Thunderbird and Codex. Newer files kept at",saved);
       return;
     }
     return runChild();
   }
   const upgrade = !!stat(target);
-  if (command !== "setup" || stat(previous) || (upgrade && !(allowUpgrade && matches(target,beta))))
+  const version = upgrade && allowUpgrade && versions.find(v => matches(target,known[v]));
+  if (command !== "setup" || (upgrade && !version) ||
+      (backup && (!version || versions.indexOf(backup) <= versions.indexOf(version))))
     throw Error("Missing or different GZX Mail installation. Keeping existing files. See docs/store.md.");
+  const previous = target + "." + version;
   const stage = target + "." + randomUUID();
   cpSync(source,stage,{recursive:true,force:false,errorOnExist:true,filter:path => {
     if (lstatSync(path).isSymbolicLink()) throw Error("Unexpected link in setup files.");
@@ -174,7 +191,8 @@ export function stageInstall(source,target,command,runChild,allowUpgrade) {
   if (!matches(stage,expected)) throw Error("Package changed during setup.");
   if (upgrade) {
     renameSync(target,previous);
-    console.log("Reader backup:",previous);
+    console.log("Companion backup:",previous);
+    if (stat(join(previous,".venv"))) console.log("Run documents.cmd again for optional document support.");
   }
   try {
     renameSync(stage,target);
@@ -202,12 +220,14 @@ async function run(command) {
     return;
   }
   const {original,next} = change(config,target,rollback); // Stop before copying on conflicts.
-  const reader = rollback ? !next.includes("gzx_mail") : original === next && !original.includes("# Restore 0.4.2");
+  // A managed 0.6.0 entry may contain a commented 0.4.2 rollback block.
+  // Preserve it across the upgrade and restore only the immediate predecessor.
+  const managed = rollback || original === next;
   stageInstall(source,target,command,()=>{
     const result = spawnSync(join(target,"node.exe"),[join(target,"install.mjs"),command],{stdio:"inherit"});
     if (result.error) throw result.error;
     if (result.status !== 0) throw Error("GZX Mail setup did not complete.");
-  },reader);
+  },managed);
 }
 
 if (import.meta.main) {

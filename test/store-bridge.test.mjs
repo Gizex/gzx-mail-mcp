@@ -12,6 +12,48 @@ import {ToolListChangedNotificationSchema} from "@modelcontextprotocol/sdk/types
 import {Client} from "@modelcontextprotocol/sdk/client/index.js";
 import {StdioClientTransport} from "@modelcontextprotocol/sdk/client/stdio.js";
 
+test("Startup errors back off, reread consent and ignore superseded retries", async () => {
+  const event = () => ({addListener(fn){this.run=fn;}});
+  const timers = new Map(), changed = event(), messages = event();
+  let clears=0, reads=0, grants={accountIds:["a"],calendarIds:[]}, connections=0;
+  const port={onMessage:event(),onDisconnect:event(),disconnect(){}};
+  const browser={
+    runtime:{onInstalled:event(),onMessage:messages,connectNative(){connections++;return port;}},
+    storage:{onChanged:changed,local:{async get(){
+      if (++reads===1) throw Error("storage unavailable");
+      return {grants};
+    }}},
+    gzxFull:{async clear(){if (++clears===1) throw Error("experiment unavailable");}}
+  };
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  const next=async ms=>{
+    assert.deepEqual([...timers.values()],[ms]);
+    const [fn]=timers.keys();
+    timers.delete(fn);
+    await fn();
+    await tick();
+  };
+  vm.runInNewContext(readFileSync("store/background.js","utf8"),{
+    browser,crypto,setTimeout(fn,ms){timers.set(fn,ms);return fn;},clearTimeout(fn){timers.delete(fn);}
+  });
+  await tick();
+  await next(1000);
+  assert.equal(connections,0);
+  await next(2000);
+  assert.equal(connections,1);
+  await port.onMessage.run({type:"ready",protocol:1,full:true});
+  assert.equal((await messages.run({type:"status"})).connected,true);
+  assert.equal(timers.size,0);
+  port.onDisconnect.run();
+  assert.deepEqual([...timers.values()],[1000]);
+  grants=undefined;
+  changed.run({grants:{}},"local");
+  await tick();
+  assert.equal(timers.size,0);
+  assert.equal(connections,1);
+  assert.equal((await messages.run({type:"status"})).connected,false);
+});
+
 test("Native consent, stdio, scope changes, Owl dispatch and revocation",{timeout:30000},async t=>{
   const home=mkdtempSync(join(tmpdir(),"gzx-bridge-"));
   const env={...process.env,HOME:home,USERPROFILE:home,GZX_ALLOW_SEND:"1",GZX_MODE:"full"};

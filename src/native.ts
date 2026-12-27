@@ -268,3 +268,25 @@ if (process.argv[1] && resolve(process.argv[1]) === script && process.argv[2] ==
 
 if (import.meta.main && process.argv[2] === "--register") registerNativeHost();
 if (import.meta.main && process.argv[2] === "--unregister") unregisterNativeHost();
+
+// Report only fixed labels. Never print session data, paths or server replies.
+if (import.meta.main && process.argv[2] === "--status") {
+  try {
+    const {manifest,launcher} = registration();
+    if (!existsSync(manifest) || !existsSync(launcher) ||
+        (windows && registry(manifest,"check") !== "exists")) throw offline();
+    console.log("Native host registered.");
+    try {
+      const access = await nativeRpc("tools/list",{},5000);
+      if (typeof access.full !== "boolean" || !Array.isArray(access.tools)) throw bad();
+      console.log(access.full ? "Connected: full profile." : "Connected: selected sources.");
+      if (access.full) console.log("Changes:",access.write === true,"Sending:",access.send === true);
+    } catch {
+      console.error("Disconnected. Open Thunderbird, check GZX Mail access and click Reconnect.");
+      process.exitCode = 2;
+    }
+  } catch {
+    console.error("Native host missing or mismatched. Check the installation and run setup.cmd.");
+    process.exitCode = 1;
+  }
+}

@@ -4,7 +4,7 @@
 
 # GZX Mail MCP для Thunderbird
 
-[**Расширение 0.6.0**](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.0/GZX-Mail-MCP.xpi) · [**Установщик Windows x64**](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.0/GZX-Mail-Setup-Windows.zip) · [Магазин Thunderbird](https://addons.thunderbird.net/ru/thunderbird/addon/gzx-mail-mcp-reader/)
+[**Расширение 0.6.1**](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.1/GZX-Mail-MCP.xpi) · [**Установщик Windows x64**](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.1/GZX-Mail-Setup-Windows.zip) · [Магазин Thunderbird](https://addons.thunderbird.net/ru/thunderbird/addon/gzx-mail-mcp-reader/)
 
 Узнайте, кто ждёт вашего ответа, что вы обещали на прошлой неделе и какие письма стоит перечитать перед встречей. GZX Mail подключает ИИ-ассистента к **почте и календарям в вашем Thunderbird**. Работает с уже настроенными аккаунтами, включая Exchange через [Owl](https://www.beonex.com/owl/).
 

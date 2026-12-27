@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -92,4 +93,37 @@ test("stage validates existing files and does not replace a custom installation"
   assert.throws(install,/different/);
   assert.equal(readFileSync(entry,"utf8"),"custom");
   assert.equal(runs,2);
+});
+
+test("upgrade and rollback preserve older Reader backup and restore a failed setup", t => {
+  const {dir} = fixture(t);
+  const source = join(dir,"app"), target = join(dir,"companion");
+  const previous = target + ".0.6.0", reader = target + ".0.5.0-beta.1";
+  function populate(path,version) {
+    mkdirSync(join(path,"dist"),{recursive:true});
+    const digests = {};
+    for (const name of ["install.mjs","node.exe","dist/native.js","dist/store-server.js","package.json"]) {
+      writeFileSync(join(path,name),version);
+      digests[name] = createHash("sha256").update(version).digest("hex");
+    }
+    return digests;
+  }
+  const known = {"0.6.0":populate(target,"stable"),"0.5.0-beta.1":populate(reader,"reader")};
+  populate(source,"latest");
+  const version = path => readFileSync(join(path,"install.mjs"),"utf8");
+  const run = (cmd,cb,managed=true) => stageInstall(source,target,cmd,cb,managed,known);
+  assert.throws(()=>run("setup",assert.fail,false),/different/);
+  assert.throws(()=>run("setup",()=>{throw Error("child failure");}),/child failure/);
+  assert.equal(version(target),"stable");
+  run("setup",()=>assert.equal(version(target),"latest"));
+  assert.equal(version(previous),"stable");
+  run("setup",()=>assert.equal(version(target),"latest"));
+  assert.throws(()=>run("rollback",assert.fail,false),/backup/);
+  writeFileSync(join(previous,"install.mjs"),"custom");
+  assert.throws(()=>run("rollback",assert.fail),/backup/);
+  assert.equal(version(target),"latest");
+  writeFileSync(join(previous,"install.mjs"),"stable");
+  run("rollback",assert.fail);
+  assert.equal(version(target),"stable");
+  assert.equal(version(reader),"reader");
 });

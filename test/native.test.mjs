@@ -12,6 +12,15 @@ function fixture(t) {
   return {dir,env:{...process.env,HOME:dir,USERPROFILE:dir}};
 }
 
+test("status on a fresh account reports missing host without creating files", t => {
+  const {dir,env} = fixture(t);
+  const result = spawnSync(process.execPath,["dist/native.js","--status"],{env,encoding:"utf8"});
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/Native host missing/);
+  assert.ok(!result.stderr.includes(dir));
+  assert.ok(!existsSync(join(dir,".gzx-mail-native")));
+});
+
 test("native host registration is idempotent and refuses a different launcher (mock registry)", t => {
     const {env} = fixture(t);
     const result = spawnSync(process.execPath,["--input-type=module","-e",`
