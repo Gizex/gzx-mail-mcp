@@ -8,7 +8,11 @@
 
 Подключите ИИ-помощника к Thunderbird. Попросите его найти письма без ответа, собрать информацию к встрече, сравнить вложения или подготовить ответ. MCP-сервер работает прямо в Thunderbird.
 
-![Пример сводки по вымышленным письмам и встрече](assets/demo.svg)
+<p align="center">
+  <a href="assets/screenshots/permissions-ru.png"><img src="assets/screenshots/permissions-ru.png" alt="Настройки доступа в тёмной теме" width="46%"></a>
+  <a href="assets/screenshots/connection-en.png"><img src="assets/screenshots/connection-en.png" alt="Подключение ИИ-клиента" width="46%"></a>
+  <br><em>Настройки GZX Mail 1.0.1 на демонстрационных данных.</em>
+</p>
 
 ## Что умеет
 
@@ -28,6 +32,13 @@
 Попробуйте такой запрос.
 
 > Сравни входящие и отправленные за последнюю неделю. Кто ждёт моего ответа, а от кого жду ответа я? Добавь ссылки на письма. Ничего не меняй.
+
+<details>
+<summary>Посмотреть пример сводки по письмам</summary>
+
+<img src="assets/screenshots/mail-briefing-demo.png" alt="Демонстрационная сводка по вымышленным письмам" width="680">
+
+</details>
 
 ## Доступ к данным
 

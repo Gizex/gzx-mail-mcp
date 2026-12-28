@@ -8,7 +8,11 @@
 
 Connect your AI assistant to Thunderbird. Ask it to find emails that need a reply, catch you up before a meeting, compare attachments or draft a response. The MCP server runs inside Thunderbird.
 
-![Example briefing based on synthetic emails and a calendar event](docs/assets/demo.svg)
+<p align="center">
+  <a href="docs/assets/screenshots/connection-en.png"><img src="docs/assets/screenshots/connection-en.png" alt="Mailbox access and client setup" width="46%"></a>
+  <a href="docs/assets/screenshots/permissions-ru.png"><img src="docs/assets/screenshots/permissions-ru.png" alt="Optional permissions in Russian dark mode" width="46%"></a>
+  <br><em>GZX Mail 1.0.1 settings with demo accounts.</em>
+</p>
 
 ## What you can do
 
@@ -28,6 +32,13 @@ Tested on Windows with Thunderbird 153.9 ESR and 162.0. Supported Thunderbird ra
 Try this request.
 
 > Compare my Inbox and Sent over the last seven days. Who is waiting for my reply, and who am I waiting to hear from? Include links to the original messages and keep everything read-only.
+
+<details>
+<summary>See an example email briefing</summary>
+
+<img src="docs/assets/screenshots/mail-briefing-demo.png" alt="Example briefing from synthetic emails" width="680">
+
+</details>
 
 ## Your access, your choice
 
