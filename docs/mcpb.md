@@ -1,17 +1,23 @@
 # Connecting other MCP clients
 
-Use the [Windows setup](store.md) for Codex. The optional MCPB is a read-only client for the same extension. It requires an existing local native messaging host. It cannot send, change data or process documents even when the extension allows them. Install the matching .mcpb from [Releases](https://github.com/Gizex/gzx-mail-mcp/releases) in a compatible desktop client. No connection file is needed.
+Use the [1.0.0 setup guide](store.md) to create a client key and select read-only sources. In your local MCP client choose **Streamable HTTP**. Use `http://127.0.0.1:17831/mcp` and pass your key in the Authorization header as a bearer token. Prefer a client with secret storage. Check that the process making requests runs on the same computer as Thunderbird.
 
-## Manual setup
+Verify the connection with `listAccounts`. In a fresh connection, revoke that key and confirm a new request is refused. Create a separate key for each client you keep. Revocation is per key, permissions are shared.
 
-For a client such as Cursor, Claude Desktop or OpenCode, use the installed companion or a persistent checkout. Windows setup registers the host and also configures Codex. To avoid changing Codex, use the following commands instead in the release checkout with Node 22.18+ and npm. Linux and macOS host registration uses Mozilla user directories and requires a Thunderbird installation that can reach them. The end-to-end test platform is Windows x64.
+## Earlier releases
+
+The old MCPB is a read-only stdio client for the previous native host. It cannot run the extension-only server or act as a direct HTTP client. A client that supports only stdio requires a different integration. [0.6.1 instructions](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/mcpb.md).
+
+## MCP Registry
+
+For 1.x, the [registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Gizex%2Fgzx-mail-mcp/versions/latest) can point to the setup guide for the matching tag through [`websiteUrl`](https://github.com/modelcontextprotocol/registry/blob/v1.8.41/internal/validators/validators.go#L63-L70). Installation is manual. The XPI runs inside Thunderbird and the [remote server option](https://modelcontextprotocol.io/registry/remote-servers) requires a publicly accessible service. Keep the listener on loopback.
+
+Maintainers can generate and validate the metadata before publishing a release.
 
 ```sh
-npm ci --ignore-scripts
-npm run build
-node dist/native.js --register
+node scripts/store.mjs
+node scripts/registry.mjs
+mcp-publisher validate dist/store/server.json
 ```
 
-Install the matching XPI, select access and check Connected. Configure an MCP stdio server named `gzx_mail` with the absolute path to the same Node executable as its command. Use the absolute path to `dist/store-server.js` as the sole argument. This direct client can use all permissions granted to the companion. The optional environment variable `GZX_MODE=everyday` shortens the tool list. It is not an access control. The optional [agent skill](../skills/gzx-mail/SKILL.md) documents safe usage.
-
-To remove manual registration, revoke access in Thunderbird, close Thunderbird and the MCP client, run `node dist/native.js --unregister` from the same checkout and remove the client entry. Do this before moving the checkout or switching Node installations. For a Windows setup.cmd installation use rollback.cmd instead.
+Review `dist/store/server.json` and its printed SHA-256. Attach that file and `dist/store/GZX-Mail-MCP.xpi` to the matching GitHub release. Verify that the tagged setup guide opens before manually running **Publish to MCP Registry** with the version and reviewed metadata digest. The workflow retains the MCPB checks for 0.x.

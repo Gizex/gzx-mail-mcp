@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>MCP Server for Thunderbird · GZX Mail</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; padding:clamp(12px,4vw,60px); min-height:100vh; display:grid; place-items:center; background:#10243a; color:#edf6ff; font:17px/1.5 system-ui,sans-serif }
+main { width:min(100%,960px); min-width:0 }
+header, footer, nav { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px }
+header strong { font-size:clamp(16px,2vw,22px) }
+small { color:#afc6da }
+section { display:grid; grid-template-columns:5fr 6fr; gap:4%; align-items:center; margin:24px auto; padding:clamp(18px,4vw,42px); border-radius:24px; background:#f5f9fd; color:#142944; min-height:420px }
+h1 { font-size:clamp(28px,3.25vw,39px); line-height:1.16; margin:14px 0 20px; font-weight:690; letter-spacing:-1px }
+p { margin:0; color:#465e76 }
+b { color:#14665f; font-size:14px; letter-spacing:1px; text-transform:uppercase }
+article { background:white; border:1px solid #d8e4f0; border-radius:18px; padding:24px; box-shadow:0 10px 32px #183d6e0e }
+article div { padding:14px 0; border-bottom:1px solid #e4e9ef; font-size:16px; overflow-wrap:anywhere }
+article div:last-child { border:none; padding-bottom:0 }
+article strong, article span { display:block }
+article span { font-size:14px; color:#576e84; margin-top:3px }
+button { font:inherit; background:none; color:#fff; border:1px solid #627a90; border-radius:10px; padding:8px 16px; cursor:pointer }
+button:hover { border-color:#fff }
+#play { background:#7de7d0; color:#10243a; border-color:#7de7d0; min-width:106px }
+button:focus-visible { outline:3px solid #fac253; outline-offset:3px }
+progress { width:100%; height:8px; accent-color:#7de7d0; margin-bottom:14px }
+@media(max-width:710px) { section { grid-template-columns:auto; gap:22px; min-height:0 } article { padding:18px } }
+</style>
+<main>
+<header><strong>MCP Server for Thunderbird · GZX Mail</strong><button id="language">English</button></header>
+<section aria-live="polite">
+<div><b id="step"></b><h1 id="title"></h1><p id="subtitle"></p></div>
+<article id="preview"></article>
+</section>
+<progress max="4" id="progress"></progress>
+<footer><small id="note"></small><nav><button id="prev">←</button><button id="play"></button><button id="next">→</button></nav></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const frames={
+ru:[
+["Доступ","Начните с одного ящика","Откройте настройки расширения в Thunderbird. Разрешите чтение только нужных источников.",["✓ Рабочая почта","team@example.org"],["✓ Календарь","Дизайн"],["Личная почта","Доступ закрыт"]],
+["Подключение","Выдайте ключ клиенту","Сохраните ключ в настройках локального клиента. Оставьте Thunderbird открытым.",["Codex","Streamable HTTP"],["Адрес","http://127.0.0.1:17831/mcp"],["Ключ","Скрыт · Только чтение"]],
+["Запрос","С чего начать утро?","«Сопоставь входящие, отправленные и календарь. Что требует моего ответа? Покажи источники».",["Входящие · 08:20","Жду макет до полудня. Виктор"],["Отправленные · Пт","Саша, пришли оценку доставки."],["Календарь · 14:00","Обсуждение дизайна"]],
+["Сводка","До полудня нужен один ответ","Виктор ждёт макет. По доставке ответ за Сашей. В два часа обсудите дизайн.",["Ответить Виктору","Входящие · Макет"],["Жду ответа от Саши","Отправленные · Расчёт затрат"],["Встреча в 14:00","Календарь · 30 мин"]]],
+en:[
+["Access","Start with one mailbox","In Thunderbird, open the extension settings. Share only the sources you need for reading.",["✓ Work mail","team@example.org"],["✓ Calendar","Design"],["Personal mail","Access disabled"]],
+["Connection","Create a client key","Save the key in the local client’s settings. Keep Thunderbird open.",["Codex","Streamable HTTP"],["Endpoint","http://127.0.0.1:17831/mcp"],["Key","Hidden · Read-only"]],
+["Prompt","What needs my attention?","“Check Inbox, Sent and Calendar. Who needs a reply today? Show your sources.”",["Inbox · 8:20 am","I need the design by noon. Jordan"],["Sent · Friday","Sam, please send the shipping estimate."],["Calendar · 2 pm","Design review"]],
+["Briefing","One reply before noon","Jordan needs the artwork. Sam owes you a quote. Meet the team for a review at two.",["Reply to Jordan","Inbox · Launch artwork"],["Waiting for Sam","Sent · Cost breakdown"],["2 pm meeting","Calendar · 30 min"]]]};
+let index=0, lang=navigator.language.startsWith("ru")?"ru":"en", timer;
+function render(){
+ const ru=lang==="ru", [step,title,subtitle,...rows]=frames[lang][index];
+ document.documentElement.lang=lang;
+ $("step").textContent=(index+1)+" / 4 · "+step;
+ $("title").textContent=title;
+ $("subtitle").textContent=subtitle;
+ $("preview").replaceChildren();
+ for(const [name,text] of rows){
+   const row=document.createElement("div");
+   for(const [tag,value] of [["strong",name],["span",text]]){
+    const el=document.createElement(tag);el.textContent=value;row.append(el);
+   }
+   $("preview").append(row);
+ }
+ $("progress").value=index+1;
+ $("progress").setAttribute("aria-label",ru?"Шаг":"Step");
+ $("prev").setAttribute("aria-label",ru?"Назад":"Previous");
+ $("next").setAttribute("aria-label",ru?"Далее":"Next");
+ $("language").textContent=ru?"English":"Русский";
+ $("note").textContent=ru?"Пример с вымышленными письмами · Без доступа к почте":"Illustration · Synthetic data · No mailbox access";
+ $("play").textContent=timer?(ru?"Пауза":"Pause"):(ru?"Показ":"Play");
+}
+function stop(){clearInterval(timer);timer=undefined}
+function move(n){stop();index=(index+n+4)%4;render()}
+$("language").onclick=()=>{lang=lang==="ru"?"en":"ru";render()};
+$("prev").onclick=()=>move(-1); $("next").onclick=()=>move(1);
+$("play").onclick=()=>{
+ if(timer)stop();
+ else{
+   if(index===3)index=0;
+   timer=setInterval(()=>{index++;if(index===3)stop();render()},8000);
+ }
+ render();
+};
+render();
+</script>
+</html>

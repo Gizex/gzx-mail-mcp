@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { mkdir, open } from "node:fs/promises";
-import { join } from "node:path";
-import { createHash } from "node:crypto";
+import { reserveKey } from "./platform.js";
+import { createHash } from "./platform.js";
 
 export type Call = (name: string, args: Record<string, unknown>) => Promise<unknown>;
 export const mail = z.strictObject({
@@ -53,12 +52,10 @@ export async function dispatch(call: Call, input: z.infer<typeof send>, dir: str
 }
 
 export async function reserve(requestId: string, dir: string) {
-  await mkdir(dir, {recursive: true, mode: 0o700});
   const key = createHash("sha256").update(requestId.toLowerCase()).digest("hex");
   // Reserve before crossing the mutation boundary, even across local clients.
   try {
-    const handle = await open(join(dir, key), "wx", 0o600);
-    await handle.close();
+    await reserveKey(dir, key);
   } catch {
     throw new Refusal("Duplicate request or unavailable ledger. Check Sent before retrying.");
   }

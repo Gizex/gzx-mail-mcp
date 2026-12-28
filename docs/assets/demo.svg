@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="344" viewBox="0 0 1060 344" role="img" aria-labelledby="title desc">
+  <title id="title">MCP Server for Thunderbird · A Monday briefing</title>
+  <desc id="desc">Illustrative response using synthetic messages. The user owes Jordan an answer, waits for Sam and has a design review at 2 pm.</desc>
+  <rect width="1060" height="344" rx="20" fill="#112640"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <g fill="#eff8ff">
+      <path d="M38 33h29v21H38z M38 34l14.5 12L67 34" fill="none" stroke="#7aead3" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="80" y="51" font-size="21" font-weight="700">Thunderbird</text>
+      <text x="38" y="129" font-size="28" font-weight="600">What needs my</text>
+      <text x="38" y="165" font-size="28" font-weight="600">attention today?</text>
+      <text x="38" y="214" font-size="17" fill="#bed2e9">Inbox + Sent + Calendar</text>
+      <circle cx="45" cy="294" r="6" fill="#7aead3"/>
+      <text x="62" y="300" font-size="17" fill="#7aead3">Read-only · Demo data</text>
+    </g>
+    <rect x="336" y="22" width="702" height="300" rx="14" fill="#f6faff"/>
+    <g fill="#142944">
+      <text x="366" y="64" font-size="22" font-weight="700">Monday briefing</text>
+      <text x="1006" y="63" text-anchor="end" fill="#4b6279" font-size="16">3 sources</text>
+      <path d="M365 84h643M365 157h643M365 230h643" stroke="#d7e2ed"/>
+      <g font-size="16" font-weight="700">
+        <text x="366" y="126" fill="#a04a0b">Reply today</text>
+        <text x="366" y="199" fill="#3457ad">Waiting</text>
+        <text x="366" y="272" fill="#036458">2 pm</text>
+      </g>
+      <g font-size="18">
+        <text x="504" y="116">Jordan needs the final design by noon.</text>
+        <text x="504" y="189">Sam owes you the shipping estimate.</text>
+        <text x="504" y="262">Design review with the product team.</text>
+      </g>
+      <g font-size="15" fill="#53667d">
+        <text x="504" y="139">Inbox · Launch artwork · Mon 8:20 am</text>
+        <text x="504" y="212">Sent · Cost breakdown · Fri 4:30 pm</text>
+        <text x="504" y="285">Calendar · Design review · 30 min</text>
+      </g>
+    </g>
+  </g>
+</svg>

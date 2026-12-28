@@ -1,0 +1,30 @@
+[{
+  "namespace":"gzxLoopback",
+  "description":"Authenticated loopback MCP transport, only while the background page is active.",
+  "events":[{
+    "name":"onRequest","type":"function",
+    "parameters":[{"name":"request","type":"any"}]
+  }],
+  "functions":[
+    {"name":"start","type":"function","async":true,"parameters":[
+      {"name":"port","type":"integer"},
+      {"name":"hashes","type":"array","items":{"type":"object","properties":{
+        "id":{"type":"string"},"hash":{"type":"string"}
+      }}}
+    ]},
+    {"name":"updateKeys","type":"function","async":true,"parameters":[
+      {"name":"hashes","type":"array","items":{"type":"object","properties":{
+        "id":{"type":"string"},"hash":{"type":"string"}
+      }}}
+    ]},
+    {"name":"hasStream","type":"function","async":true,"parameters":[{"name":"clientId","type":"string"}]},
+    {"name":"stop","type":"function","async":true,"parameters":[]},
+    {"name":"respond","type":"function","async":true,"parameters":[
+      {"name":"requestId","type":"string"},{"name":"status","type":"integer"},
+      {"name":"body","type":"any","optional":true}
+    ]},
+    {"name":"notify","type":"function","async":true,"parameters":[
+      {"name":"clientId","type":"string"},{"name":"body","type":"any"}
+    ]}
+  ]
+}]

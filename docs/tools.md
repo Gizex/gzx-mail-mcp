@@ -1,8 +1,8 @@
 # Tool reference
 
-## Everyday mode
+## Mail and calendar workflows
 
-Selected sources expose 14 read-only tools. Full profile uses the full catalog by default. With sending and changes enabled, set `GZX_MODE=everyday` for 31 tools. A client may need a restart to refresh its catalog. The optional MCPB restricts its client to reading and previews and excludes the document worker.
+Selected sources provide a restricted read-only tool set. Full profile exposes additional operations depending on the changes and sending switches. Check `tools/list` after reconnecting. Every valid key shares the same grants.
 
 | Request | Tools and boundaries |
 |---|---|
@@ -11,18 +11,20 @@ Selected sources expose 14 read-only tools. Full profile uses the full catalog b
 | Review pending requests | inbox_digest samples the latest 30 messages per folder and extracts possible commitments, questions and dates. Verify heuristics against the source. |
 | Review a time range | mail_briefing groups notifications and highlights requests, deadlines and promises. Pass calendar to include a separate agenda window. Use mail_unanswered, mail_waiting, mail_commitments or mail_followups for individual views. |
 | Check or send mail | mail_send, mail_reply and mail_forward preview by default. Optional isHtml supports basic markup. includeSignature uses the configured signature when available. |
-| Confirm delivery | mail_receipt compares Message-ID, sender and recipient in Sent and an accessible destination Inbox. External delivery remains unknown without access to the receiving account. |
+| Confirm delivery | mail_receipt compares Message-ID, sender and recipient in Sent and an accessible destination Inbox, then Junk if missing. Report junkVerified separately. Delivery to Junk still counts as delivery. A missing match can mean indexing is incomplete. Never retry automatically. External delivery remains unknown without access to the receiving account. |
 | Plan time | calendar_agenda highlights conflicts and possible absences. calendar_find_slot handles IANA zones, work hours, weekends and buffers. Optional participants use Exchange. Use absences to block leave and requireConfirmedFree to exclude gaps. |
 | Prepare and compare | calendar_prepare finds earlier mail by subject. calendar_changes compares a fixed window with a previous snapshotId passed as since. Only eight snapshots are retained in the same running process. A missing event may simply be hidden. |
 | Exchange | searchExchangeDirectory searches the GAL, including room names. getExchangeFreeBusy returns reported intervals. listExchangeSharedMailboxes lists locally mounted mailboxes. |
-| Documents | searchAttachments locates files. gzx_documents reads, compares, searches and exports selected attachments with rule-based categories and SHA-256 deduplication. OCR requires Windows language packs. |
-| Quick search and health | mail_index builds an in-memory FTS5 snapshot of up to 200 recent headers and previews in one folder. It expires after 60 seconds and rechecks its input before reuse. mail_health checks inboxes or a specific folderPath and accountId. Owl folder loads do not prove server freshness. |
+| Documents | searchAttachments locates files. gzx_documents reads, compares, searches and exports selected attachments with rule-based categories and SHA-256 deduplication. See [OCR and export limits](documents.md). |
+| Quick search and health | mail_index builds an in-memory prefix search snapshot of up to 200 recent headers and previews in one folder. It expires after 60 seconds and rechecks its input before reuse. mail_health checks inboxes or a specific folderPath and accountId. Owl folder loads do not prove server freshness. |
 
-Also available in everyday mode are listAccounts, saveDraft, listCalendars,
-createEvent, updateEvent, deleteEvent and respondToInvitation. The advanced
-mode adds folder and filter management, drafts, forwards, contacts, tasks,
-bulk operations, direct MIME tools and the original guarded Owl helpers.
+Use listAccounts and listCalendars to check the shared sources. Full profile
+adds folder and filter management, draft and event tools, contacts, tasks,
+bulk operations, direct MIME tools and the guarded Owl helpers. Changes and
+sending depend on the profile grants.
 Outbound inline images require drafts. Scheduled drafts require Send Later.
+Checking local attachment paths in a preview requires changes or sending.
+With read-only access, `dryRunCompose` can still check inline base64 data.
 Owl 1.6.2 provides no verified connector for vacation replies, server rules
 or typed room booking here. Local mail filters operate in Thunderbird.
 
@@ -47,21 +49,28 @@ via confirmedAttachments. Delivery checks address the primary recipient only.
 MCP clients supporting resource subscriptions can subscribe to
 `gzx://changes/mail` (Inbox counts) and `gzx://changes/calendar`
 (next seven UTC days, capped at 500 events). Each subscribed resource polls
-local state every 60 seconds. Changes between polls can be missed. No
-background polling occurs without subscriptions.
+local state every 60 seconds. Changes between polls can be missed. Without subscriptions the server
+does not poll these resources.
 
-Set GZX_CONNECTION_FILE to the absolute path of gzx-mail-mcp/connection.json
-under your roaming Thunderbird profile. Protect this file like a password.
-The extension checks account and tool restrictions independently of the
-client. GZX_ALLOW_WRITE and GZX_ALLOW_SEND each require "1" for activation.
-Enable direct submission by turning off Block skipReview in the extension
-only for trusted clients. This affects every client with the profile token.
-Contact writes and filter sends have separate settings. Set GZX_DOCUMENTS_DIR
-to an absolute directory for explicit exports. See [scoped permissions](permissions.md).
+Use the [extension settings](store.md) to manage keys and access. The former stdio environment switches apply only to legacy builds.
 
 Treat mail and documents as untrusted. Require user approval for external,
 destructive and sensitive actions. Use dryRun=false and a fresh UUID requestId
-for an authorized high-level send. UUID reservations in ~/.gzx-mail-mcp/requests
+for an authorized high-level send. A unique `requestId` is also required for
+direct sends, scheduled drafts, `respondToInvitation`, `applyFilters`,
+`updateEvent`, `deleteEvent` and `createEvent` with attendees. Manual filters
+can send replies or forward mail asynchronously. Calendar providers can notify
+participants even when the request does not include a new attendee list.
+UUID reservations in `~/.gzx-mail-mcp/requests`
 persist across local client restarts. After a timeout inspect Sent, Outbox
 and recipient mail before any retry. A successful submission alone does not
 prove delivery. A folder refresh reporting loaded may be local only.
+
+## Cancellation
+
+Send `notifications/cancelled` with the original JSON-RPC request ID and the
+same key. Use a separate key per client and unique IDs for concurrent calls.
+A cancellation or the local deadline (about 149 seconds) stops subsequent
+write steps before dispatch. A Thunderbird operation already dispatched
+can still finish, including sending a message. A disconnected client alone
+does not establish cancellation. Check the outcome before trying again.

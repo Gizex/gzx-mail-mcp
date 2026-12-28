@@ -1,0 +1,10 @@
+[
+  {
+    "namespace": "gzxDocuments",
+    "description": "Save selected document attachments in fixed, profile-local categories.",
+    "functions": [
+      { "name": "save", "type": "function", "async": true,
+        "parameters": [{ "name": "file", "type": "any" }, { "name": "grants", "type": "any" }] }
+    ]
+  }
+]

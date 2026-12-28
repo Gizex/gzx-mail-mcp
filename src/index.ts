@@ -26,7 +26,7 @@ const access = {write: process.env.GZX_ALLOW_WRITE === "1", send: process.env.GZ
 const helpers = helpersFor(call,ledger,access.send);
 const full=process.env.GZX_MODE==="full";
 const common = new Set(everyday.map(t => t.name));
-const smart=[...agenda(call),...outbound(call,ledger,access.send),...workflows(call),
+const smart=[...agenda(call),...outbound(call,ledger,access.send,access.write),...workflows(call),
   ...insights(call),...(process.env.GZX_MCPB === "1" ? [] : documents(call,access.write))];
 async function available(timeoutMs?: number) {
   const raw=entries(await catalog(timeoutMs),access,call,ledger);

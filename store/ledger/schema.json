@@ -1,0 +1,1 @@
+[{"namespace":"gzxLedger","functions":[{"name":"reserve","type":"function","async":true,"parameters":[{"name":"key","type":"string"}]}]}]

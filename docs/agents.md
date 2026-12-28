@@ -1,10 +1,8 @@
 # Using GZX Mail from an agent
 
-**Server** `gzx_mail` · **Transport** stdio · **Client package** [GitHub Releases](https://github.com/Gizex/gzx-mail-mcp/releases/latest) · **Skill** [gzx-mail](../skills/gzx-mail/SKILL.md)
+**Server** `gzx_mail` · **Transport** Streamable HTTP · [Setup](store.md) · [Skill](../skills/gzx-mail/SKILL.md)
 
-Find `io.github.Gizex/gzx-mail-mcp` in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=gzx-mail-mcp). The registry package is the read-only MCPB. Use the installed native companion for write operations.
-
-A local Thunderbird profile with the matching add-on is required. Use the [client setup](store.md) to register the native host. Never copy tokens into a prompt. Tool names below omit client-specific prefixes.
+Use a local Thunderbird profile running 1.0.0 with a key for this client. Keep credentials out of prompts. Tool names below omit client-specific prefixes.
 
 1. Inspect `tools/list`, then actually call `listAccounts` with `{}`. Use returned identities to select a mailbox. Use `listCalendars` for calendars. A cached catalog does not confirm a connection.
 2. For a review call `mail_briefing` with one account and a bounded interval. Replace the example ID, dates and time zone. Calendar intervals end at the exclusive upper boundary.

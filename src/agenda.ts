@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Entry } from "./catalog.js";
 import { type Call, Refusal } from "./mail.js";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "./platform.js";
 
 const minute = 60000;
 const instant = z.union([
@@ -277,7 +277,7 @@ export function agenda(call:Call):Entry[] {
   function entry<T extends z.ZodObject>(name:string,description:string,schema:T,
       run:(call:Call,input:z.infer<T>) => Promise<unknown>):Entry {
     return {tool:{name,description,
-      inputSchema:z.toJSONSchema(schema,{target:"draft-7"}) as Entry["tool"]["inputSchema"],
+      inputSchema:z.toJSONSchema(schema,{target:"draft-7", io:"input"}) as Entry["tool"]["inputSchema"],
       annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:true}},
       run:async args => run(call,schema.parse(args))};
   }

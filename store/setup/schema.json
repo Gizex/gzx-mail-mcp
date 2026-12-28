@@ -1,0 +1,8 @@
+[{
+  "namespace":"gzxSetup",
+  "description":"Preview and confirm one fixed local MCP configuration. Never receives credentials or arbitrary paths.",
+  "functions":[
+    {"name":"preview","type":"function","async":true,"parameters":[{"name":"client","type":"string"}]},
+    {"name":"install","type":"function","async":true,"parameters":[{"name":"client","type":"string"},{"name":"ticket","type":"string"}]}
+  ]
+}]

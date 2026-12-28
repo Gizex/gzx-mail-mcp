@@ -67,6 +67,9 @@ function makeDispatcher(scope) {
     // rawSource returns the exact MIME snapshot only after the same encryption
     // guard as a normal message read. Saving attachments writes to disk.
     if (!scope.write && args.saveAttachments) return false;
+    // Check after argument coercion, before the preview inspects local files.
+    if (name === "dryRunCompose" && !scope.write && !scope.send &&
+        (args.inlineImages || args.attachments?.some(item => typeof item === "string"))) return false;
     if (!scope.send && (args.sendAt != null || (name === "createEvent" && args.attendees?.length))) return false;
     // Filter actions are separately checked by validateFilterForWrite using
     // resolved Thunderbird constants, including aliases and numeric action IDs.

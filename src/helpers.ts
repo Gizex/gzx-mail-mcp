@@ -7,7 +7,7 @@ export function helpersFor(call: Call, ledger: string, allowSend: boolean) {
   const helpers = new Map<string, Entry>();
   function helper<T extends z.ZodObject>(name: string, description: string, schema: T,
       run: (input: z.infer<T>) => Promise<unknown>, readOnlyHint = true) {
-    const inputSchema = z.toJSONSchema(schema, {target: "draft-7"}) as Tool["inputSchema"];
+    const inputSchema = z.toJSONSchema(schema, {target:"draft-7", io:"input"}) as Tool["inputSchema"];
     helpers.set(name, {
       tool: {name, description, inputSchema, annotations: {readOnlyHint, destructiveHint: !readOnlyHint}},
       run: args => run(schema.parse(args))

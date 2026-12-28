@@ -1,59 +1,106 @@
-# GZX Mail MCP 0.6.1 · Windows x64
+# Connect an MCP client to Thunderbird
 
-[Русский](#установка) · [Release and checksums](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v0.6.1) · [Privacy](../PRIVACY.md)
+[Русский](#установка) · [Data handling](../PRIVACY.md) · [Download 1.0.0](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.0/GZX-Mail-MCP.xpi) · [Upgrade from 0.6.1](#migration-and-rollback)
 
-Use one Thunderbird 162.x extension and one local companion for Codex. The [Thunderbird Add-ons listing](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/) retains the original Reader address. Check the listed version and review status. If it still offers Reader 0.5, use the matching GitHub files below for 0.6.1. **Upgrading?** Read [migration](#migration-and-rollback) first.
+## Compatibility
 
-## Install
+- **Thunderbird desktop 153.9 through 162.x** is the [manifest](../store/manifest.json) range. The Windows test targets are 153.9 ESR and 162.0. Intermediate builds and Exchange sending need separate verification. Only run builds you trust. The add-on uses privileged APIs and requires full system access. Do not force-install on older releases.
+- **Local Streamable HTTP clients** must be able to reach Thunderbird on the same computer and attach a bearer token. A cloud-only connector, a remote execution host or a container has its own loopback address. Do not expose this endpoint through a tunnel, LAN address or public proxy.
+- **No standalone runtime** is needed by the add-on. The previous Windows installer, Native Messaging host and MCPB are for older versions. Keep the old files for rollback. macOS, Linux and additional Thunderbird versions require separate acceptance testing.
+- An existing Exchange account configured through [Owl](https://www.beonex.com/owl/) needs its own license and network access. VPN requirements remain unchanged. Scheduled drafts depend on Send Later.
 
-1. [Download GZX-Mail-MCP.xpi](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.1/GZX-Mail-MCP.xpi). In Thunderbird open Add-ons Manager → gear → Install Add-on From File. The calendar and full-profile APIs require privileged access. No data is shared on a fresh install.
-2. [Download the Windows companion](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.1/GZX-Mail-Setup-Windows.zip), extract the entire ZIP to a short path and double-click **setup.cmd**. Node.js is included. No administrator rights are required. The setup script is unsigned. Check the release hashes before running it.
-3. In GZX Mail settings select your permissions and click the button below them. Wait for **Connected**. Restart Codex, keep Thunderbird open and ask for a list of shared accounts and calendars. If necessary click **Reconnect**. Only one Thunderbird profile can connect per OS user at a time.
+## First connection
 
-| Permission | What the client can do |
+1. [Download the 1.0.0 XPI](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.0/GZX-Mail-MCP.xpi) from GitHub and select it in Thunderbird → Add-ons and Themes → ⚙ → Install Add-on From File. Check the version and publisher before confirming. For a source checkout see [build steps](../CONTRIBUTING.md).
+2. Open the extension settings. Choose just one mailbox or calendar for reading and save. Full profile covers every current and future account. Changes and sending are separate options.
+3. Create a named key for one client. Copy the token once and keep it in a private credential store. If you lose it, revoke the key and issue another. **Every active key has the same mailbox and action permissions.** Revoke unused keys before broadening access.
+4. Keep Thunderbird open. Use [Windows setup](#windows-setup) or [manual setup](#manual-setup), then supply the key separately.
+5. Restart the client and its terminal. Ask it to call `listAccounts` or `listCalendars`. Verify that only the selected sources appear and check **Last successful tool call** in Thunderbird.
+
+## Windows setup
+
+1. Close the client. In the add-on select the client and click **Set up Codex** or the corresponding button. The `gzxSetup` Experiment checks that client's default user file. This configuration applies across projects.
+2. Check the destination before clicking **Add server**. Only that separate confirmation permits writing. Setup creates the file or adds an entry. Before editing an existing file it saves a complete copy beside it with the suffix `.gzx-backup-<uuid>`. Keep the backup private. It may contain other secrets.
+3. Setup leaves an existing `gzx_mail` entry untouched. If the file conflicts, uses a custom location or already contains a server, [review it manually](#manual-setup). If it changed during preview, review the new preview.
+4. Supply the key as shown below. Setup writes no token to the file and does not set environment variables.
+
+| Client | Default user configuration | Where to supply the raw key |
+| --- | --- | --- |
+| Codex | `~/.codex/config.toml` | `GZX_MAIL_TOKEN` |
+| Claude Code | `~/.claude.json` | `GZX_MAIL_CLAUDE_TOKEN` |
+| Cursor | `~/.cursor/mcp.json` | `GZX_MAIL_CURSOR_TOKEN` |
+| VS Code | `%APPDATA%\Code\User\mcp.json` via **MCP: Open User Configuration** | **GZX Mail token** password prompt |
+| OpenCode 2 | `~/.config/opencode/opencode.json` | `GZX_MAIL_OPENCODE_TOKEN` |
+| Gemini CLI | `~/.gemini/settings.json` | `GZX_MAIL_GEMINI_TOKEN` |
+
+Here `~` is your home directory. Prefer an approved secret manager that sets the variable only for the client process. Alternatively, open **Edit environment variables for your account** in Windows, create the indicated user variable and paste the raw key without quotes or `Bearer`. Save, clear the clipboard and its history, then fully restart the client and terminal. Persistent user variables are accessible to other local programs.
+
+- **VS Code** asks for the key when you start `gzx_mail`. Use the private prompt. No environment variable is needed.
+- **Gemini CLI** may filter the variable. If required, add its name to `security.allowedEnvironmentVariables` in [settings.json](https://geminicli.com/docs/reference/configuration/). This also exposes it to Gemini tools. Only do this if you trust them.
+
+## Manual setup
+
+Use manual setup for custom paths, JSON with comments, unsupported TOML layouts or files over 4 MiB. Select the client in Thunderbird and choose **Copy template**. Back up the active user configuration. Merge the template, preserving other servers, inputs and settings. Supply the key as in the table. For VS Code merge both `servers` and `inputs`. OpenCode 2 uses `mcp.servers`. For OpenCode 1 select the legacy template and merge the entry directly under `mcp`.
+
+For other local clients choose Streamable HTTP at `http://127.0.0.1:17831/mcp`. Use the raw key in a private token field or a single `Bearer ` prefix in the Authorization header. Never place the key in a URL, command line or chat.
+
+## Codex
+
+For manual setup, edit `%USERPROFILE%\.codex\config.toml` or your active `CODEX_HOME/config.toml` if you changed the location.
+
+Use a single entry in your active Codex configuration. If you already have a `gzx_mail` section, back it up and replace it including nested tables. A server cannot have both a URL and an executable command.
+
+```toml
+[mcp_servers.gzx_mail]
+url = "http://127.0.0.1:17831/mcp"
+bearer_token_env_var = "GZX_MAIL_TOKEN"
+```
+
+Set `GZX_MAIL_TOKEN` to the raw key in the local environment of the process that starts Codex. Use your OS or client secret manager when available. The value in TOML is the **variable name**. Do not paste a key into a prompt, commit it to source control or put it in the URL. See the [Codex MCP documentation](https://developers.openai.com/codex/mcp/) and [other clients](mcpb.md).
+
+## Troubleshooting
+
+| Symptom | First check |
 | --- | --- |
-| Selected mailboxes and calendars | Read selected sources with 14 tools. Search, review unanswered messages and prepare for meetings. |
-| Entire profile | Read original messages and attachments, contacts, calendars and tasks across all current and future accounts and data sources. Query Exchange availability and the directory through a configured Owl account. |
-| Entire profile + changes | Also create drafts, edit or delete data, manage folders and save attachments. Local files can be attached to drafts. |
-| Entire profile + sending | Send, reply and forward, including local attachments. Exchange requires your existing licensed Owl installation. |
-| Both additional permissions | Also modify meetings that may notify participants, respond to invitations and apply filters. Scheduling requires the optional Send Later add-on. |
-
-**No further confirmation window opens.** Only grant these permissions on a trusted computer. Programs running as your OS user can request data and actions. AI clients can transmit results to cloud providers. Check sender and recipients before authorizing a send. Verify uncertain outcomes in Sent and Outbox before retrying. Search may fetch full messages, and results may be stale or incomplete. Encrypted bodies are withheld. Check the original messages before acting.
-
-Optional document processing requires Python 3.13, the Windows Python launcher and internet access for dependencies. Run **documents.cmd** after setup and restart Codex. Reading does not require write permission. Saving via `gzx_documents` requires write access and an absolute `GZX_DOCUMENTS_DIR` in the server environment. See [document support](documents.md) for OCR and export details. To use another stdio client, configure the absolute paths to `%LOCALAPPDATA%\GZX-Mail-Store\node.exe` and its argument `%LOCALAPPDATA%\GZX-Mail-Store\dist\store-server.js`, expanding the variable first.
+| Cannot connect | Check Thunderbird is running with the right profile, permissions are saved, a key exists and the server is listening. If the port is occupied, identify the owner before sending a key. |
+| Authentication rejected | Verify the app sees the variable. Enter a raw key for a token field, or a single `Bearer ` prefix for an Authorization header. Reissue a lost key. |
+| HTTP 403 | Use the exact numeric loopback address shown in settings. The endpoint does not accept browser-origin requests. |
+| A tool is missing | Check the selected access mode and refresh the client catalog. Avoid granting extra access as a diagnostic shortcut. |
+| Messages seem old | Compare with Thunderbird and check provider synchronization. A cached Exchange folder can open while offline. |
+| Installed but no connection | Check that you installed 1.0.0 on the same machine as the MCP client. Remove stale stdio settings from the active server entry. |
 
 ## Migration and rollback
 
-Run **status.cmd** from the matching extracted ZIP to check the installed host and effective access without reading messages. Exit codes are 0 for connected, 1 for installation problems and 2 for disconnected. After upgrading from 0.6.0, rerun **documents.cmd** if you use document extraction. The previous environment stays in the backup. Rolling back restores 0.6.0 first, even if you originally used Reader or 0.4.2. Keep all earlier installations and their ZIPs for further rollback.
+The Thunderbird Add-ons listing may still distribute 0.6.1. That version uses a Windows companion and stdio. For 1.0.0 use the [GitHub XPI](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.0/GZX-Mail-MCP.xpi). The two versions share an add-on ID.
 
-- **Before updating**, revoke existing access where available and close Thunderbird and Codex. Disable the separate 0.4.2 extension in Thunderbird before switching. Keep the previous installation for rollback. Run the new **setup.cmd**, install the new XPI and select permissions afresh. An automatic XPI update alone preserves Reader selections and cannot enable profile access, sending or edits.
-- Setup registers the native host for the current OS user and configures `gzx_mail` in Codex. It backs up a changed existing `config.toml` beside the original. Protect backups as carefully as the original. Check `CODEX_HOME` if you use a custom location. Setup recognizes the original Reader beta package and the standard 0.4.2 Codex layout. It preserves a recognized 0.4.2 documents directory. A conflicting install or customized entry can stop setup. Review the reported conflict before making manual changes.
-- **To roll back**, revoke access, disable the extension and close Thunderbird and Codex. Run **rollback.cmd** from the same extracted ZIP. A recognized Reader upgrade restores the saved Reader companion. A recognized 0.4.2 migration restores the previous Codex entry. Otherwise rollback removes the unchanged managed entry and unregisters the host. Restore the matching XPI separately. Check any manually edited settings before restoring backups. Keep only the installation directories you still need. Revocation cannot recall sent mail, stop actions already started or erase client history.
+Before upgrading, save the old XPI and the relevant client configuration securely. Record the selected accounts and permissions. Reconcile any pending sends in Sent, Outbox and the destination before switching. Do not replay old requests. Turn off legacy connections while testing. Install 1.0.0, review permissions and create a new client key. Replace the old `gzx_mail` entry manually, including the command, arguments, environment and nested tables. Keep the old companion for rollback. Preserve request reservations in `~/.gzx-mail-mcp/requests` across versions. The 0.4.2 add-on has a different ID and should remain disabled.
+
+To roll back, revoke the new keys, disable 1.0.0 and stop its clients. Remove its saved tokens and environment variables. Reinstall the previous XPI, restore its matching companion and the original client settings. Keep unrelated later changes. Verify permissions before reconnecting. Review old exports, saved secrets and client history separately. [Version 0.6.1 guide](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md).
 
 ## Установка
 
-Для Thunderbird 162.x и Codex под Windows x64 нужны одно расширение и локальная программа. [Карточка Thunderbird Add-ons](https://addons.thunderbird.net/ru/thunderbird/addon/gzx-mail-mcp-reader/) сохранила прежний адрес Reader. Проверьте номер версии и статус проверки в магазине. Если доступна только версия 0.5, скачайте оба файла 0.6.1 с GitHub. При обновлении сначала прочтите [инструкцию по переходу](#обновление-и-откат).
+1. В Thunderbird версии от 153.9 до 162.x откройте «Дополнения и темы» → ⚙ → «Установить дополнение из файла». Выберите [XPI версии 1.0.0 с GitHub](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.0/GZX-Mail-MCP.xpi). Из-за привилегированных API расширению нужен полный системный доступ. Проверяйте источник сборки.
+2. В настройках выберите один ящик или календарь для чтения. Сохраните выбор. Доступ ко всему профилю распространится и на будущие аккаунты. Изменения и отправка включаются отдельно.
+3. Создайте именной ключ для клиента. Скопируйте его сразу и сохраните в защищённом месте. **У всех ключей общие права.** Перед расширением прав отзовите ненужные ключи.
+4. Оставьте Thunderbird открытым. Используйте [настройку в Windows](#настройка-в-windows) или добавьте сервер вручную по шаблону из расширения. В локальном клиенте выберите Streamable HTTP и адрес из настроек. Для Codex используйте [шаблон выше](#codex). Передайте сам ключ отдельно по [таблице клиентов](#windows-setup). Если клиент запрашивает заголовок Authorization, укажите `Bearer`, пробел и ключ. В поле токена нужен только ключ.
+5. Переподключите клиент. Проверьте через `listAccounts` или `listCalendars`, что видны только выбранные источники.
 
-1. [Скачайте GZX-Mail-MCP.xpi](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.1/GZX-Mail-MCP.xpi). В Thunderbird откройте управление дополнениями → шестерёнка → «Установить дополнение из файла». Календарь и функции всего профиля требуют системного доступа. При первой установке передача данных отключена.
-2. [Скачайте программу для Windows](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.1/GZX-Mail-Setup-Windows.zip), распакуйте ZIP целиком в папку с коротким путём и дважды нажмите **setup.cmd**. Node.js уже внутри. Права администратора не нужны. Сценарий установки без цифровой подписи. Перед запуском сверьте контрольные суммы на странице релиза.
-3. В настройках GZX Mail выберите разрешения и подтвердите их кнопкой внизу. Дождитесь статуса «Подключено». Перезапустите Codex и попросите показать доступные ящики и календари. Оставьте Thunderbird открытым. При необходимости нажмите «Подключить снова». Одновременно можно подключить один профиль Thunderbird на пользователя ОС.
+Если нет связи, проверьте профиль, статус сервера, порт и доступность ключа в клиенте. При утере ключа отзовите его и создайте новый. Не публикуйте адрес через туннель и не копируйте ключ в чат. Для удалённого клиента адрес 127.0.0.1 указывает на другую машину. Для Exchange нужен настроенный Owl с лицензией и доступ к почтовому серверу.
 
-| Разрешение | Что доступно клиенту |
-| --- | --- |
-| Чтение выбранных данных | 14 инструментов для работы с выбранными ящиками и календарями. Поиск переписки, вопросов без ответа и подготовка к встречам. |
-| Весь профиль | Чтение исходных писем и вложений, контактов, календарей и задач во всех текущих и будущих источниках. Проверка занятости и поиск в справочнике Exchange через настроенный Owl. |
-| Весь профиль и изменения | Создание черновиков, правка и удаление данных, управление папками и сохранение вложений. К черновикам можно прикреплять локальные файлы. |
-| Весь профиль и отправка | Отправка, ответы и пересылка писем, в том числе с локальными вложениями. Для Exchange нужен установленный Owl с собственной лицензией. |
-| Оба дополнительных разрешения | Изменение встреч с возможным уведомлением участников, ответы на приглашения и применение фильтров. Для отложенной отправки нужно дополнение Send Later. |
+## Настройка в Windows
 
-**Действия выполняются без дополнительного окна подтверждения.** Разрешайте доступ только на доверенном компьютере. Программы под вашей учётной записью ОС могут запрашивать данные и выполнять разрешённые действия. ИИ-клиенты могут отправлять результаты в облако. Проверьте отправителя и получателей до отправки. Если результат неясен, проверьте «Отправленные» и «Исходящие» перед повторной попыткой. При поиске Thunderbird может скачивать письма целиком. Результаты могут быть неполными или устаревшими. Тексты зашифрованных писем скрыты. Сверяйте выводы с оригиналами.
+1. Закройте клиент. В настройках расширения выберите его и нажмите «Настроить Codex» или кнопку с именем нужного клиента. Расширение проверит стандартный файл настроек пользователя для всех проектов.
+2. Для предварительного просмотра расширение читает файл. Проверьте путь. Только после отдельного подтверждения «Добавить сервер» расширение создаст файл или дополнит существующий. Рядом с исходным файлом появится полная копия с суффиксом `.gzx-backup-<uuid>`. В ней могут быть другие секреты. Храните её в защищённом месте.
+3. Расширение не заменяет существующую запись `gzx_mail`. При конфликте или нестандартном пути нажмите «Копировать шаблон» и внесите изменения вручную, сохранив остальные настройки. Для OpenCode 2 используется `mcp.servers`, для OpenCode 1 выберите старый формат и добавьте запись в `mcp` вручную.
+4. Ключ в файл не записывается. Для VS Code запустите `gzx_mail` и вставьте ключ в закрытое поле **GZX Mail token**. При ручной настройке скопируйте из шаблона и `servers`, и `inputs`.
+5. Для остальных клиентов задайте переменную среды из [таблицы](#windows-setup), как в примере Codex ниже. Gemini CLI может потребовать добавления имени переменной в `security.allowedEnvironmentVariables` файла `settings.json`. Тогда ключ станет доступен и инструментам Gemini.
 
-Для дополнительной обработки документов нужны Python 3.13, средство запуска Python для Windows и интернет для загрузки зависимостей. После установки запустите **documents.cmd** и перезапустите Codex. Для чтения разрешение на изменения не нужно. Для сохранения через `gzx_documents` нужны разрешение на изменения и абсолютный путь `GZX_DOCUMENTS_DIR` в окружении сервера. Подробнее в [инструкции по обработке вложений](documents.md). В другом клиенте MCP с поддержкой stdio укажите путь к `%LOCALAPPDATA%\GZX-Mail-Store\node.exe` и аргумент `%LOCALAPPDATA%\GZX-Mail-Store\dist\store-server.js`. Подставьте полный путь вместо переменной.
+## Codex для Windows
+
+1. В настройках расширения выберите Codex и создайте ключ. Скопируйте его. В поиске Windows откройте «Изменение переменных среды текущего пользователя». Создайте пользовательскую переменную `GZX_MAIL_TOKEN`. Вставьте сам ключ без кавычек и префикса `Bearer`. Очистите буфер обмена и его журнал. Значение сохраняется на компьютере и доступно другим программам этого пользователя. На рабочем компьютере предпочтительно использовать одобренное хранилище секретов.
+2. Если сервер уже добавлен, переходите к шагу 3. Для ручной настройки нажмите «Копировать шаблон». Откройте в редакторе `%USERPROFILE%\.codex\config.toml` или действующий файл настроек, если меняли `CODEX_HOME`. Сохраните копию, вставьте [шаблон](#codex) и сохраните файл. Если раздел `gzx_mail` уже есть, замените его вместе с вложенными таблицами. В файле должно остаться только имя переменной с ключом.
+3. Полностью закройте Codex и откройте снова. В новом локальном чате попросите «Через gzx_mail перечисли только доступные ящики». Сверьте список с выбором в Thunderbird.
 
 ## Обновление и откат
 
-Запустите **status.cmd** из распакованного ZIP той же версии. Он проверит регистрацию, подключение и права без чтения писем. Код 0 означает подключение, 1 — ошибку установки, 2 — отсутствие связи. После обновления с 0.6.0 повторно запустите **documents.cmd**, если используете извлечение текста. Старое окружение останется в копии. Откат сначала вернёт 0.6.0, даже если раньше стоял Reader или 0.4.2. Сохраните прежние установки и архивы для дальнейшего отката.
-
-- **Перед обновлением** отзовите доступ, если такая настройка есть. Отключите отдельное расширение 0.4.2 и закройте Thunderbird и Codex. Сохраните старую установку для отката. Запустите новый **setup.cmd**, установите XPI и выберите разрешения заново. Автообновление одного XPI сохраняет выбор Reader и не открывает доступ ко всему профилю, изменениям или отправке.
-- Установщик регистрирует программу для текущего пользователя и настраивает `gzx_mail` в Codex. При изменении существующего `config.toml` он сохраняет копию рядом с оригиналом. Защищайте её наравне с оригиналом. Для нестандартной папки проверьте `CODEX_HOME`. Установщик распознаёт исходную бета-версию Reader и типовую конфигурацию Codex 0.4.2. Для распознанной конфигурации 0.4.2 он сохраняет путь к документам. При конфликте или ручных изменениях установка может остановиться. Проверьте причину до дальнейших правок.
-- **Для отката** отзовите доступ, отключите расширение и закройте Thunderbird и Codex. Запустите **rollback.cmd** из той же распакованной папки. При переходе с Reader он восстановит сохранённую программу Reader, при переходе с распознанной 0.4.2 вернёт прежнюю запись Codex. При новой установке уберёт неизменённую запись и регистрацию программы. Соответствующий XPI восстановите отдельно. Если настройки правили вручную, сравните их с копией. Оставьте только нужные каталоги программы. Отзыв доступа не отменяет уже начатые действия, не возвращает отправленные письма и не удаляет историю клиента.
+В каталоге Thunderbird может оставаться версия 0.6.1 с отдельной программой для Windows и подключением stdio. У неё и версии 1.0.0 одинаковый идентификатор расширения. Сохраните прежний XPI и копию настроек клиента. Проверьте, нет ли неподтверждённых отправок. Отключите прежнее подключение, установите 1.0.0 с GitHub, перепроверьте права и создайте ключ. Вручную замените раздел `gzx_mail` целиком, включая вложенные настройки. Не удаляйте старую программу до окончания проверки. Для отката отзовите новые ключи, удалите их из среды клиента, отключите 1.0.0 и верните прежнее расширение, совместимую программу и настройки клиента. Перепроверьте права. Не повторяйте отправку автоматически. [Инструкция версии 0.6.1](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md).

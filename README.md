@@ -1,39 +1,32 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Gizex/gzx-mail-mcp/main/docs/assets/banner.svg" width="100%" alt="GZX Mail · Thunderbird MCP"></p>
+# MCP Server for Thunderbird · GZX Mail
 
-<p align="center"><b>English</b> · <a href="docs/README-ru.md">Русский</a> · <a href="https://github.com/Gizex/gzx-mail-mcp/releases/latest">Download</a> · <a href="docs/store.md">Setup</a> · <a href="docs/tools.md">Tools</a> · <a href="PRIVACY.md">Privacy</a></p>
+[Русский](docs/README-ru.md) · [Offline demo](docs/demo.html) · [Connect a client](docs/store.md) · [Tool reference](docs/tools.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md)
 
-# GZX Mail MCP for Thunderbird
+Ask your AI assistant to **find unanswered mail, prepare for a meeting or draft a reply** using the accounts and calendars you already have in Thunderbird. GZX Mail runs the Model Context Protocol server inside Thunderbird. You install one extension and give a local client its own access key.
 
-[**Thunderbird extension 0.6.1**](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.1/GZX-Mail-MCP.xpi) · [**Windows x64 setup**](https://github.com/Gizex/gzx-mail-mcp/releases/download/v0.6.1/GZX-Mail-Setup-Windows.zip) · [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/)
+![Example briefing with synthetic messages showing one reply owed, one pending answer and a meeting](docs/assets/demo.svg)
 
-Ask your AI assistant who still needs a reply, what you promised last week, or which emails matter for tomorrow’s meeting. GZX Mail connects an MCP client to the **mail and calendars already in Thunderbird**. It uses your existing accounts, including Exchange through [Owl](https://www.beonex.com/owl/).
+**[Download GZX-Mail-MCP.xpi for Windows](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.0/GZX-Mail-MCP.xpi) · v1.0.0 · Thunderbird desktop 153.9–162.x**
 
-[![Tests](https://github.com/Gizex/gzx-mail-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/Gizex/gzx-mail-mcp/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/Gizex/gzx-mail-mcp?color=16665B)](https://github.com/Gizex/gzx-mail-mcp/releases/latest)
-[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.Gizex%2Fgzx--mail--mcp-1956B4)](https://registry.modelcontextprotocol.io/v0.1/servers?search=gzx-mail-mcp)
-[![License](https://img.shields.io/badge/license-MIT-44546a)](docs/credits.md)
+[Moving from 0.6.1?](docs/store.md#migration-and-rollback) Replace the old stdio connection. The Thunderbird Add-ons listing may still offer 0.6.1, which needs the Windows companion. The GitHub XPI runs on its own.
 
-> **Try it** — “Review the last seven days of work mail. Separate requests I owe from replies I’m waiting for. Show the source for each item and flag anything that conflicts with tomorrow’s meetings. Don’t send anything.”
+## Try it with one mailbox
 
-| Task | What the agent can do |
+1. In Thunderbird open **Add-ons and Themes → ⚙ → Install Add-on From File** and select the downloaded XPI. Keep Thunderbird running.
+2. Open the extension settings, share one mailbox for reading and save. Create a key for your client.
+3. On Windows, [add the server](docs/store.md#windows-setup) for Codex, Claude Code, Cursor, VS Code, OpenCode 2 or Gemini CLI. Review the file path and confirm. Supply the key separately through the client environment or the VS Code password prompt. [Manual setup](docs/store.md#manual-setup) is also available.
+4. Reopen the client and ask it to list shared mailboxes. Check the result against your selection before trying a briefing. Never paste the key into chat.
+
+> List the accounts I shared. Review the last seven days of Inbox and Sent. Separate emails I owe from replies I’m waiting for. Show dates and sources. Flag any gaps in synchronization. Keep everything read-only.
+
+| If you need… | Try asking… |
 | --- | --- |
-| Clear your inbox | Search folders, follow threads across Inbox and Sent, group Jira and GitLab notifications and link to originals. |
-| Prepare for a meeting | Find related correspondence, flag calendar conflicts and check shared availability. Unknown Exchange availability stays unknown. |
-| Write a reply | Draft text, preview Reply-To and Cc, inspect attachments and check for changes to the original before submitting. |
-| Check delivery | Look for matching evidence in Sent and an accessible destination inbox. External delivery can remain unverified. |
+| A meeting brief | “Which emails mention tomorrow's design review? Show decisions and open questions.” |
+| A draft | “Find the latest reply from Alex. Draft a short response here and leave my mailbox unchanged.” |
+| Evidence | “Find the original message and the reply in Sent. Can we verify delivery?” |
 
-## Set up Codex on Windows
+Start with selected mailboxes and calendars. Full profile includes future accounts and allows broader access to contacts, attachments and tasks. Changes and sending require separate permissions. All valid keys share the same grants. Your AI client may send results to a cloud service. Exchange integration requires an existing licensed [Owl](https://www.beonex.com/owl/) setup.
 
-1. In Thunderbird 162.x open Add-ons and Themes → gear → Install Add-on From File. Choose the XPI above. Check the version while store review is pending. [Upgrading from Reader or 0.4.2?](docs/store.md#migration-and-rollback)
-2. Close Thunderbird and Codex. Extract the Windows ZIP and double-click **setup.cmd**. Node.js is included.
-3. Open GZX Mail settings in Thunderbird. Choose selected accounts and calendars for reading, or the entire profile for mail, contacts, meetings and tasks. Enable **sending** for Owl mail and **changes** for drafts and edits. Restart Codex.
+[Compatibility](docs/store.md#compatibility) · [Usage guide](docs/agents.md) · [Documents](docs/documents.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](docs/credits.md)
 
-Programs running as your OS user can use granted permissions without another prompt. Your client may send data to a cloud model. Exchange requires your own licensed Owl installation. Document processing is optional. [Setup and rollback](docs/store.md) · [Other clients](docs/mcpb.md)
-
-## Resources
-
-[Setup and rollback](docs/store.md) · [Agent guide](docs/agents.md) · [Tool reference](docs/tools.md) · [Document extraction](docs/documents.md) · [Changelog](CHANGELOG.md)
-
-[Report a bug](https://github.com/Gizex/gzx-mail-mcp/issues/new/choose) · [Security](SECURITY.md) · [Contribute](CONTRIBUTING.md) · [Credits and licenses](docs/credits.md)
-
-Independent project based on the [Thunderbird MCP extension by Tomasz Kasperczyk](https://github.com/TKasperczyk/thunderbird-mcp/tree/v0.11.0/extension). GZX code is MIT-licensed. See the [upstream license](extension/LICENSE) and [MPL 2.0 component](docs/credits.md).
+Independent project based on [Thunderbird MCP by Tomasz Kasperczyk](https://github.com/TKasperczyk/thunderbird-mcp/tree/v0.11.0/extension).

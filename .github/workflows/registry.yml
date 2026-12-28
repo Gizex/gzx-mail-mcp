@@ -32,19 +32,31 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          bundle="gzx-mail-mcp-$VERSION.mcpb"
-          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern server.json --pattern "$bundle"
+          [[ "$VERSION" =~ ^[01]\.[0-9]+\.[0-9]+$ ]]
           [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
-          echo "$EXPECTED  server.json" | sha256sum -c -
           gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '.isDraft==false and .isPrerelease==false'
-          sha=$(sha256sum "$bundle" | cut -d ' ' -f 1)
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$bundle"
-          jq -e --arg v "$VERSION" --arg sha "$sha" --arg url "$url" '
-            (.name|ascii_downcase) == "io.github.gizex/gzx-mail-mcp" and .version==$v and
-            (.packages|length)==1 and .packages[0].registryType=="mcpb" and
-            .packages[0].identifier==$url and .packages[0].fileSha256==$sha and
-            (.remotes // [] | length)==0' server.json
+          asset="GZX-Mail-MCP.xpi"
+          if [[ "$VERSION" == 0.* ]]; then asset="gzx-mail-mcp-$VERSION.mcpb"; fi
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern server.json --pattern "$asset"
+          echo "$EXPECTED  server.json" | sha256sum -c -
+          repo="https://github.com/$GITHUB_REPOSITORY"
+          if [[ "$VERSION" == 0.* ]]; then
+            sha=$(sha256sum "$asset" | cut -d ' ' -f 1)
+            url="$repo/releases/download/v$VERSION/$asset"
+            jq -e --arg v "$VERSION" --arg sha "$sha" --arg url "$url" '
+              (.name|ascii_downcase) == "io.github.gizex/gzx-mail-mcp" and .version==$v and
+              (.packages|length)==1 and .packages[0].registryType=="mcpb" and
+              .packages[0].identifier==$url and .packages[0].fileSha256==$sha and
+              (.remotes // [] | length)==0' server.json
+          else
+            unzip -p "$asset" manifest.json | jq -e --arg v "$VERSION" '
+              .version==$v and .browser_specific_settings.gecko.id=="gzx-mail-store@gizex.github.io"'
+            jq -e --arg v "$VERSION" --arg repo "$repo" '
+              .name=="io.github.Gizex/gzx-mail-mcp" and .version==$v and
+              .repository=={source:"github",url:$repo} and
+              .websiteUrl==($repo + "/blob/v" + $v + "/docs/store.md") and
+              (has("packages") or has("remotes") | not)' server.json
+          fi
           ./mcp-publisher validate server.json
       - name: Publish with GitHub OIDC
         run: |

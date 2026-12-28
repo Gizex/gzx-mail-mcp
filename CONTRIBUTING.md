@@ -1,24 +1,26 @@
 # Contributing
 
-Reports and pull requests are welcome in English or Russian. Use synthetic mailboxes, contacts and events. Never attach profiles, live credentials or user data. Report security issues [privately](SECURITY.md).
+Use synthetic messages, events and attachments for reports and tests. Never include live credentials, mailbox data or profiles. Report security issues [privately](SECURITY.md).
 
-## Local checks
+## Build the standalone XPI
 
-Use Node 22.18+, npm and Python 3.11+. For document tests follow [the worker setup](docs/documents.md).
+Use Node.js 22.18+ and npm for development. Start from a clean source checkout or the matching review source archive.
 
 ```sh
 npm ci --ignore-scripts
-node scripts/everyday.mjs --check
-npm test
-node scripts/package.mjs
-python scripts/bundle.py
-python test/bundle.py
+node scripts/store.mjs
 ```
 
-The Node packager assembles the Thunderbird Experiment, stamps the version from package.json and produces the XPI and a minimal source ZIP. The bundle builder installs the production lockfile in a temporary directory. Never point a real MCP client at the development build.
+Find the XPI and matching review source archive under `dist/store/`. The packaging step assembles the privileged Experiment APIs, bundles the browser-compatible tool code and includes document libraries and OCR data. Rebuild the review archive in an empty directory and compare the XPI bytes. Keep dependencies pinned and check [licenses](docs/credits.md). Never place keys or profile data in these artifacts.
 
-When tool schemas change, regenerate the everyday catalog with `node scripts/everyday.mjs`. Keep the [skill](skills/gzx-mail/SKILL.md), [agent guide](docs/agents.md), both READMEs and tests in sync. Cover successful reads, partial results, denied access and offline startup. Test mutations only against isolated fixtures. Keep stdout reserved for stdio JSON-RPC.
+## Test from the repository
 
-## Distribution
+Run `node scripts/everyday.mjs --check` and `npm test`. Legacy worker tests also need the Python environment described in the [0.6.1 document guide](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/documents.md). The installed 1.0.0 extension requires neither Python nor Node.js.
 
-The release workflow publishes a matching tag after tests. Preserve the two-file SHA256SUMS format for previous updaters. Publish the exact tested MCPB using the manual MCP Registry workflow with a released version and the reviewed SHA-256 of its server.json. See [add-on review preparation](docs/addons.md) for store requirements.
+Check startup, restricted sources, full profile with sending and changes off, key revocation, partial results and unavailable providers. Test mutations only against controlled fixtures. Keep tool schemas, both READMEs, the [agent guide](docs/agents.md) and [skill](skills/gzx-mail/SKILL.md) aligned.
+
+## Release review
+
+Check the GitHub XPI and matching source ZIP against `SHA256SUMS`. Follow the [Thunderbird Add-ons review checklist](docs/addons.md) separately. The old MCPB and Windows companion target 0.6.1.
+
+Exercise Windows setup only with disposable user settings and synthetic secrets. Check cancellation, new files, existing settings, duplicate `gzx_mail` entries, backup contents and recovery. Confirm that neither the setup template nor the new server entry contains the raw key. Never upload client files or their `.gzx-backup-<uuid>` copies.

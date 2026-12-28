@@ -1,6 +1,7 @@
+import { scoped } from "./scoped.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { CallToolRequestSchema, ListToolsRequestSchema, ToolSchema, type Tool } from "@modelcontextprotocol/sdk/types.js";
+import { CallToolRequestSchema, ListToolsRequestSchema, ToolSchema } from "@modelcontextprotocol/sdk/types.js";
 import { watchFile, unwatchFile } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -8,7 +9,7 @@ import { z } from "zod";
 import { nativeRpc } from "./native.js";
 import { workflows } from "./workflows.js";
 import { agenda } from "./agenda.js";
-import { entries, type Entry } from "./catalog.js";
+import { entries } from "./catalog.js";
 import { type Call, Refusal } from "./mail.js";
 import { helpersFor } from "./helpers.js";
 import { everyday } from "./everyday.js";
@@ -32,26 +33,6 @@ const catalog = z.discriminatedUnion("full", [
 type Catalog = z.infer<typeof catalog>;
 const offline = () => new Refusal("Open Thunderbird, update the add-on and companion to 0.6.1 or later, then grant access in GZX Mail settings.");
 
-function scoped(call:Call):Entry[] {
-  function direct(name:string, description:string, shape:z.ZodRawShape={}):Entry {
-    const schema=z.strictObject(shape);
-    return {tool:{name,description,inputSchema:z.toJSONSchema(schema,{target:"draft-7"}) as Tool["inputSchema"],
-      annotations:{readOnlyHint:true,destructiveHint:false}},run:args=>call(name,schema.parse(args))};
-  }
-  const tools = [
-    direct("listAccounts","List shared Thunderbird accounts and identities."),
-    direct("listFolders","List shared folders and their exact paths.",{accountId:z.string().min(1).optional()}),
-    direct("getMessage","Read one unencrypted message as text. Use identifiers from mail_search.",
-      {messageId:z.string().min(1).max(998),folderPath:z.string().min(1).max(2048)}),
-    direct("listCalendars","List shared calendars."),
-    ...workflows(call), ...agenda(call).filter(e=>["calendar_agenda","calendar_prepare"].includes(e.tool.name))
-  ];
-  const search=tools.find(e=>e.tool.name==="mail_search")!.tool;
-  delete search.inputSchema.properties!.searchBody;
-  search.description="Search Inbox and Sent headers or one exact folderPath. Thunderbird may fetch messages to verify headers. Use from:, to:, cc:, subject:, mid: or empty query. Pass nextCursor as cursor with identical filters to continue.";
-  return tools;
-}
-
 // A new grant or profile creates a new session. Bind every sub-call and every
 // in-memory snapshot to that session, including preflight and final dispatch.
 function createSession(access:Catalog) {
@@ -71,7 +52,7 @@ function createSession(access:Catalog) {
   };
   if (!access.full) return {access,call,tools:scoped(call)};
   const raw = entries(access.tools,access,call,ledger);
-  const tools = [...agenda(call),...outbound(call,ledger,access.send),...workflows(call),
+  const tools = [...agenda(call),...outbound(call,ledger,access.send,access.write),...workflows(call),
     ...insights(call),...(bundle ? [] : documents(call,access.write)),
     ...(limited ? raw.filter(e=>common.has(e.tool.name)) : [...helpersFor(call,ledger,access.send).values(),...raw])];
   return {access,call,tools};

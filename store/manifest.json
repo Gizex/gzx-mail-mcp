@@ -1,16 +1,119 @@
 {
   "manifest_version": 2,
-  "name": "GZX Mail MCP",
-  "version": "0.6.1",
-  "description": "Connect Thunderbird to an MCP client for mail, Exchange via Owl and calendars. Optional write and send access. Local companion required.",
+  "name": "__MSG_extensionName__",
+  "version": "1.0.0",
+  "description": "__MSG_extensionDescription__",
   "homepage_url": "https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/store.md",
-  "icons": {"32":"icons/32.png","64":"icons/64.png","128":"icons/128.png"},
-  "browser_specific_settings":{"gecko":{"id":"gzx-mail-store@gizex.github.io","strict_min_version":"162.0","strict_max_version":"162.*"}},
-  "background":{"scripts":["mail.js","calendar.js","background.js"]},
-  "options_ui":{"page":"options.html","open_in_tab":true},
-  "permissions":["storage","accountsRead","messagesRead","nativeMessaging"],
-  "experiment_apis":{
-    "gzxCalendar":{"schema":"calendar/schema.json","parent":{"scopes":["addon_parent"],"paths":[["gzxCalendar"]],"script":"calendar/api.js"}},
-    "gzxFull":{"schema":"full-schema.json","parent":{"scopes":["addon_parent"],"paths":[["gzxFull"]],"script":"full.js"}}
-  }
+  "icons": {
+    "32": "icons/32.png",
+    "64": "icons/64.png",
+    "128": "icons/128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "gzx-mail-store@gizex.github.io",
+      "strict_min_version": "153.9",
+      "strict_max_version": "162.*"
+    }
+  },
+  "background": {
+    "scripts": [
+      "mail.js",
+      "calendar.js",
+      "mail-core.js",
+      "protocol.js",
+      "background.js"
+    ]
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "storage",
+    "accountsRead",
+    "messagesRead"
+  ],
+  "experiment_apis": {
+    "gzxSetup": {
+      "schema": "setup/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["gzxSetup"]],
+        "script": "setup/api.js"
+      }
+    },
+    "gzxCalendar": {
+      "schema": "calendar/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "gzxCalendar"
+          ]
+        ],
+        "script": "calendar/api.js"
+      }
+    },
+    "gzxFull": {
+      "schema": "full-schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "gzxFull"
+          ]
+        ],
+        "script": "full.js"
+      }
+    },
+    "gzxLoopback": {
+      "schema": "loopback/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "gzxLoopback"
+          ]
+        ],
+        "script": "loopback/api.js"
+      }
+    },
+    "gzxLedger": {
+      "schema": "ledger/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "gzxLedger"
+          ]
+        ],
+        "script": "ledger/api.js"
+      }
+    },
+    "gzxDocuments": {
+      "schema": "documents/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "gzxDocuments"
+          ]
+        ],
+        "script": "documents/api.js"
+      }
+    }
+  },
+  "content_security_policy": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'",
+  "default_locale": "en"
 }

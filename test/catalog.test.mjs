@@ -61,3 +61,29 @@ test("explicit identity and shared durable reservation for all outbound operatio
     assert.equal(calls.length,0);
   }
 });
+
+test("manual filters and calendar notifications reserve a UUID before dispatch", async t => {
+  const dir = await mkdtemp(join(tmpdir(), "gzx-notify-"));
+  t.after(() => rm(dir, {recursive:true,force:true}));
+  const calls = [];
+  const tools = select(all, async (name,args) => {
+    calls.push({name,args});
+    if (name === "applyFilters") throw Error("lost response");
+  },dir);
+  for (const name of ["applyFilters","createEvent","updateEvent","deleteEvent"]) {
+    const {tool,run} = tools.get(name);
+    const args = name === "createEvent" ? {attendees:[{email:"a@example.org"}]} : {};
+    assert.equal(tool.inputSchema.properties.requestId.format,"uuid");
+    assert.equal(tool.inputSchema.required.includes("requestId"),name !== "createEvent");
+    await assert.rejects(run(args),/UUID/);
+    const requestId = crypto.randomUUID();
+    const first = run({...args,requestId});
+    if (name === "applyFilters") await assert.rejects(first,/Outcome unknown/);
+    else await first;
+    await assert.rejects(run({...args,requestId}),/Duplicate/);
+    await assert.rejects(tools.get("respondToInvitation").run({requestId}),/Duplicate/);
+    assert.deepEqual(calls.splice(0),[{name,args:name==="createEvent"?{...args,skipReview:true}:args}]);
+  }
+  await tools.get("createEvent").run({attendees:[]});
+  assert.equal(calls.length,1);
+});

@@ -1,11 +1,30 @@
 {
   "name": "gzx-mail-mcp",
-  "version": "0.6.1",
-  "description": "Thunderbird MCP server for email and calendars with IMAP, CalDAV and Exchange via Owl.",
-  "repository": {"type": "git", "url": "git+https://github.com/Gizex/gzx-mail-mcp.git"},
+  "version": "1.0.0",
+  "description": "MCP Server for Thunderbird. Search mail, prepare meetings and manage calendars from your AI client.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Gizex/gzx-mail-mcp.git"
+  },
   "homepage": "https://github.com/Gizex/gzx-mail-mcp#readme",
-  "bugs": {"url": "https://github.com/Gizex/gzx-mail-mcp/issues"},
-  "keywords": ["mcp", "model-context-protocol", "thunderbird", "email", "calendar", "imap", "caldav", "exchange", "owl", "codex", "claude", "cursor", "opencode"],
+  "bugs": {
+    "url": "https://github.com/Gizex/gzx-mail-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "thunderbird",
+    "email",
+    "calendar",
+    "imap",
+    "caldav",
+    "exchange",
+    "owl",
+    "codex",
+    "claude",
+    "cursor",
+    "opencode"
+  ],
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -13,10 +32,9 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/store-server.js",
+    "build": "tsc && npm run bundle",
     "test": "npm run build && node --test test/*.test.mjs",
-    "prepack": "npm run build",
+    "bundle": "node scripts/bundle.mjs",
     "package:xpi": "node scripts/store.mjs"
   },
   "dependencies": {
@@ -24,21 +42,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@noble/hashes": "2.5.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/rus": "1.0.0",
+    "@types/diff": "7.0.2",
     "@types/node": "22.20.8",
+    "diff": "10.0.1",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "pdfjs-dist": "6.5.438",
+    "postal-mime": "4.3.1",
+    "tesseract.js-core": "6.1.2",
+    "tiff": "7.1.3",
     "typescript": "5.9.3"
-  },
-  "bin": {
-    "gzx-mail-mcp": "dist/setup.js"
-  },
-  "files": [
-    "dist/*.js",
-    "scripts/documents.py",
-    "scripts/requirements.txt",
-    "docs/*.md",
-    "CHANGELOG.md",
-    "skills/gzx-mail/SKILL.md",
-    "skills/gzx-mail/references/read.md",
-    "skills/gzx-mail/scripts/read_mcp.py",
-    "extension/LICENSE"
-  ]
+  }
 }

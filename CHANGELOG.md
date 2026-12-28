@@ -1,5 +1,19 @@
 # Release notes
 
+## [1.0.0](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v1.0.0)
+
+[Download the XPI](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.0/GZX-Mail-MCP.xpi) · [Upgrade from 0.6.1](docs/store.md#migration-and-rollback)
+
+- Target Thunderbird desktop 153.9 through 162.x, including 153.9 ESR. Check the [compatibility notes](docs/store.md#compatibility) before upgrading.
+- Install one Thunderbird extension with a local Streamable HTTP endpoint. Replace the old stdio client configuration using the [migration guide](docs/store.md#migration-and-rollback).
+- Add optional Windows setup for Codex, Claude Code, Cursor, VS Code, OpenCode 2 and Gemini CLI. After confirmation, setup adds a server to the default user file and backs up existing settings. It leaves existing `gzx_mail` entries untouched. Supply the key separately through an environment variable or the VS Code password prompt.
+- Issue separate revocable bearer keys for local clients. Review shared profile permissions and approximate key activity in English or Russian.
+- Run mail workflows and document processing in Thunderbird. The local document engine changes OCR, Office extraction and export paths. See the [document guide](docs/documents.md).
+- Confirm the first successful tool call in settings and review permission increases before applying them to existing keys.
+- Stop pending write steps on cancellation or expiry. Operations already passed to Thunderbird can still finish.
+- Require a unique request ID for manual filter runs and calendar actions that can notify attendees. Check the [tool guide](docs/tools.md) before updating existing workflows.
+- Preserve request reservations from previous installs. The earlier Windows companion and MCPB remain separate legacy integrations.
+
 ## 0.6.1
 
 - Recover from temporary Thunderbird API and storage failures on startup. Reconnect with fresh permissions without replaying operations.
@@ -10,7 +24,7 @@
 
 - One Thunderbird extension for selected-source reading and opt-in full access. Explicit changes and sending controls, including Exchange through Owl.
 - Native messaging, session-bound calls and catalog updates when permissions change. No HTTP listener in the distributed XPI.
-- Windows setup includes Node.js, migration for known Codex configurations and rollback. Use [the migration guide](docs/store.md) before updating.
+- Windows setup includes Node.js, migration for known Codex configurations and rollback. Use [the 0.6.1 migration guide](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md) before updating.
 
 
 ## 0.4.2

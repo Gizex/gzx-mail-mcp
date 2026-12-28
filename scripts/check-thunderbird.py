@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 from urllib.request import urlopen
 
-gecko = json.loads((Path(__file__).resolve().parents[1] / "extension/manifest.json").read_text())["browser_specific_settings"]["gecko"]
+gecko = json.loads((Path(__file__).resolve().parents[1] / "store/manifest.json").read_text())["browser_specific_settings"]["gecko"]
 with urlopen("https://product-details.mozilla.org/1.0/thunderbird_versions.json", timeout=30) as response:
     release = json.load(response)["LATEST_THUNDERBIRD_VERSION"]
 if not re.fullmatch(r"\d+(?:\.\d+)+", release):

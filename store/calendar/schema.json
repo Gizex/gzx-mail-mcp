@@ -1,7 +1,7 @@
 [
   {
     "namespace": "gzxCalendar",
-    "description": "Read calendar metadata and bounded event occurrences in Thunderbird 162.",
+    "description": "Read calendar metadata and bounded event occurrences in Thunderbird.",
     "functions": [
       {
         "name": "listCalendars",

@@ -53,6 +53,18 @@ test("preview only by default, validate request and permission before submitting
   }
 });
 
+test("read-only previews do not advertise or inspect local files", async () => {
+  const previews = (send,write) => outbound(assert.fail,"",send,write).filter(e=>e.tool.name!=="mail_receipt");
+  const attachments = [join(tmpdir(),"local.txt")];
+  for (const {tool,run} of previews(false,false)) {
+    assert.ok(!("attachments" in tool.inputSchema.properties));
+    const input = tool.name==="mail_send"?draft:tool.name==="mail_reply"?reply:{...reply,to};
+    await assert.rejects(run({...input,attachments}),/permission/);
+  }
+  for (const {tool} of [...previews(true,false),...previews(false,true)])
+    assert.ok("attachments" in tool.inputSchema.properties);
+});
+
 test("reject ambiguous identity, wrong account, ambiguous author and unexpected copies", async t=>{
   const more = {...accounts[0], identities:[identity,{id:"alias",email:"alias@example.org"}]};
   for (const override of [
@@ -197,5 +209,18 @@ test("missing or stale source confirmation cannot submit or reserve the UUID",as
     assert.ok(!f.calls.some(c=>["replyToMessage","forwardMessage"].includes(c.name)));
     const result=await f[name]({...input,...submit,confirmedOriginalSha256:preview.confirmedOriginalSha256});
     assert.equal(result.status,"submitted");
+  }
+});
+
+test("delivery distinguishes Junk from Inbox and rejects unrelated copies",async t=>{
+  for(const match of [true,false]){
+    const {mail_receipt}=await fixture(t,{
+      listFolders:()=>[{accountId:"work",path:"sent",type:"sent"},{accountId:"home",path:"in",type:"inbox"},{accountId:"home",path:"spam",type:"junk"}],
+      getMessageHeaders:({folderPath})=>folderPath==="sent" || (match && folderPath==="spam") ? header : {...header,recipients:"other@example.org"}
+    });
+    const result=await mail_receipt({from,to,messageId});
+    assert.equal(result.inboxVerified,false);
+    assert.equal(result.junkVerified,match);
+    assert.equal(result.deliveryVerified,match);
   }
 });

@@ -75,6 +75,28 @@ test("clearing full-profile permission discards an in-flight result",async()=>{
   await assert.rejects(pending,/revoked/);
 });
 
+test("read-only dryRunCompose accepts inline data but blocks file paths before inspection",async()=>{
+  const draft={to:"a@example.test",subject:"title",body:"text"};
+  const inline={name:"example.txt",base64:"YWJj"};
+  // Stop at the compose boundary. Never touch a real path in this test.
+  const {list,call}=fixture(source.replace("return dryRunCompose(args);","return { attachments: args.attachments };"));
+  const [preview]=entries((await list(read)).filter(t=>t.name==="dryRunCompose"),read,
+    (name,args)=>call(read,name,args),"");
+  assert.equal(preview.tool.inputSchema.properties.attachments.items.type,"object");
+  for(const attachments of [["/local/example.txt"],[inline,"/local/example.txt"],'["/local/example.txt"]']){
+    await assert.rejects(preview.run({...draft,attachments}),/permission/);
+    await assert.rejects(call(read,"dryRunCompose",{...draft,attachments,skipReview:true}),/Invalid or unauthorized/);
+  }
+  assert.deepEqual(await preview.run({...draft,attachments:[inline]}),{attachments:[inline]});
+  for(const grants of [write,send]){
+    const [allowed]=entries((await list(grants)).filter(t=>t.name==="dryRunCompose"),grants,
+      (name,args)=>call(grants,name,args),"");
+    assert.ok(allowed.tool.inputSchema.properties.attachments.items.oneOf.some(b=>b.type==="string"));
+    const attachments=["/local/example.txt"];
+    assert.deepEqual(await allowed.run({...draft,attachments}),{attachments});
+  }
+});
+
 test("MIME source follows the native encryption gate even without write or send",async()=>{
   const ref={messageId:"fixture@example.test",folderPath:"inbox"};
   const message={messageId:ref.messageId,subject:"private",getUint32Property:()=>0};

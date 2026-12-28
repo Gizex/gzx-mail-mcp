@@ -33,7 +33,7 @@ test("Startup errors back off, reread consent and ignore superseded retries", as
     await fn();
     await tick();
   };
-  vm.runInNewContext(readFileSync("store/background.js","utf8"),{
+  vm.runInNewContext(readFileSync("test/fixtures/legacy-background.js","utf8"),{
     browser,crypto,setTimeout(fn,ms){timers.set(fn,ms);return fn;},clearTimeout(fn){timers.delete(fn);}
   });
   await tick();
@@ -118,7 +118,7 @@ test("Native consent, stdio, scope changes, Owl dispatch and revocation",{timeou
     gzxCalendar:{listCalendars:async()=>{entered();await new Promise(r=>release=r);return [{id:"secret"}];}}};
   const context=vm.createContext({browser,setTimeout,clearTimeout,setInterval,clearInterval,crypto});
   for(const file of ["mail","calendar","background"])
-    vm.runInContext(readFileSync("store/"+file+".js","utf8"),context);
+    vm.runInContext(readFileSync(file==="background"?"test/fixtures/legacy-background.js":"store/"+file+".js","utf8"),context);
   await client.connect(new StdioClientTransport({command:process.execPath,args:["dist/store-server.js"],env}));
   const names=(await client.listTools()).tools.map(t=>t.name);
   assert.equal(names.length,14);

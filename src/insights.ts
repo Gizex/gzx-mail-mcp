@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createHash } from "node:crypto";
+import { createHash } from "./platform.js";
 import type { Entry } from "./catalog.js";
 import { type Call, Refusal, list } from "./mail.js";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
@@ -64,14 +64,39 @@ export async function health(call:Call,id?:string,folderPath?:string) {
   }));
 }
 
+// A 200-row corpus fits in memory. Rank Unicode word prefixes with BM25,
+// returning only matching headers. Never index withheld content.
+function prefixIndex(messages:z.infer<typeof rows>) {
+  const normalize=(s:string)=>s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
+  const docs=messages.map(({id,author,subject,date,preview})=>{
+    const header={id,author:author.slice(0,500),subject:subject.slice(0,1000),date:date??null};
+    const text=[header.author,header.subject,preview.slice(0,2048)].join(" ");
+    return {header,words:normalize(text).match(/[\p{L}\p{N}]+/gu)??[]};
+  });
+  const mean=docs.reduce((n,d)=>n+d.words.length,0)/docs.length || 1;
+  return (terms:string[],limit:number)=>{
+    const scores=docs.map(()=>0);
+    for (const term of terms.map(normalize)) {
+      const counts=docs.map(d=>d.words.reduce((n,w)=>n+Number(w.startsWith(term)),0));
+      const matched=counts.filter(Boolean).length;
+      const weight=Math.max(1e-6,Math.log((docs.length-matched+0.5)/(matched+0.5)));
+      counts.forEach((n,i)=>{
+        if(!n) scores[i]=-Infinity;
+        else scores[i]+=weight*2.2*n/(n+1.2*(0.25+0.75*docs[i].words.length/mean));
+      });
+    }
+    return docs.map((d,i)=>({header:d.header,score:scores[i]})).filter(d=>d.score>0)
+      .sort((a,b)=>b.score-a.score).slice(0,limit).map(d=>d.header);
+  };
+}
+
 // One bounded memory snapshot. Recheck account, folder and read rights for every query.
-type Snapshot = {key:string,db:import("node:sqlite").DatabaseSync,expires:number,count:number,timer:NodeJS.Timeout};
+type Snapshot = {key:string,search:ReturnType<typeof prefixIndex>,expires:number,count:number,timer:NodeJS.Timeout};
 export function insights(call:Call):Entry[] {
   let cache:Snapshot|undefined;
   function discard() {
     if (!cache) return;
     clearTimeout(cache.timer);
-    cache.db.close();
     cache=undefined;
   }
   async function search(input:z.infer<typeof query>) {
@@ -83,7 +108,6 @@ export function insights(call:Call):Entry[] {
     if(!terms) throw new Refusal("Enter at least one search word.");
     // Counts alone miss same-size replacements and privacy setting changes.
     // Revalidate the exact bounded input before reusing any cached preview.
-    const {DatabaseSync}=await import("node:sqlite");
     const raw=await call("searchMessages",{folderPath,query:"",includeSubfolders:false,
       maxResults:200,offset:0,dedupByMessageId:false});
     const current=Array.isArray(raw) ? {messages:rows.parse(raw),hasMore:raw.length<totalMessages,
@@ -92,17 +116,12 @@ export function insights(call:Call):Entry[] {
     const key=createHash("sha256").update(JSON.stringify([accountId,folderPath,totalMessages,unreadMessages,recent])).digest("hex");
     if(!cache || cache.key!==key || cache.expires<=Date.now() || input.rebuild) {
       discard();
-      const db=new DatabaseSync(":memory:");
-      try {
-        db.exec("CREATE VIRTUAL TABLE messages USING fts5(id UNINDEXED,author,subject,preview,date UNINDEXED,tokenize='unicode61')");
-        const insert=db.prepare("INSERT INTO messages VALUES(?,?,?,?,?)");
-        for(const row of recent) insert.run(row.id,row.author.slice(0,500),row.subject.slice(0,1000),row.preview.slice(0,2048),row.date??null);
-        cache={key,db,expires:Date.now()+60000,count:recent.length,timer:setTimeout(discard,60000).unref()};
-      } catch(error) { db.close(); throw error; }
+      const timer=setTimeout(discard,60000);
+      timer.unref?.();
+      cache={key,search:prefixIndex(recent),expires:Date.now()+60000,count:recent.length,timer};
     }
     if(!cache || cache.key!==key) throw new Refusal("Index changed, repeat the search.");
-    const results=cache.db.prepare("SELECT id,author,subject,date FROM messages WHERE messages MATCH ? ORDER BY rank LIMIT ?")
-      .all(terms.map(t=>'"'+t+'"*').join(" AND "),limit+1);
+    const results=cache.search(terms,limit+1);
     return {folderPath,indexed:cache.count,totalMessages,scope:"Recent headers and available previews only",
       truncated:!!current.truncated || current.hasMore || results.length>limit,
       excluded:current.messages.length-recent.length, freshness:current.folderRefresh?.freshness ?? "unknown",
@@ -111,11 +130,11 @@ export function insights(call:Call):Entry[] {
       results:results.slice(0,limit).map(row=>({...row,messageLink:messageLink(String(row.id))}))};
   }
   function entry<S extends z.ZodObject>(name:string,description:string,schema:S,run:(args:z.infer<S>)=>Promise<unknown>):Entry {
-    return {tool:{name,description,inputSchema:z.toJSONSchema(schema,{target:"draft-7"}) as Tool["inputSchema"],
+    return {tool:{name,description,inputSchema:z.toJSONSchema(schema,{target:"draft-7", io:"input"}) as Tool["inputSchema"],
       annotations:{readOnlyHint:true}},run:args=>run(schema.parse(args))};
   }
   return [entry("mail_health","Refresh inboxes or one accountId + folderPath. checkedAt is the time of observation. Owl load events and count changes cannot confirm Exchange freshness.",scope,i=>health(call,i.accountId,i.folderPath)),
-    entry("mail_index","Prefix search via in-memory FTS5 of up to 200 recent headers/previews. Rechecks input on each query. Expires after 60 seconds. Use mail_search for history.",query,async args=>{
+    entry("mail_index","Ranked prefix search in memory of up to 200 recent headers/previews. Rechecks input on each query. Expires after 60 seconds. Use mail_search for history.",query,async args=>{
       try {return await search(args);} catch(error) {discard(); throw error;}
     })];
 }

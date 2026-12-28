@@ -1,4 +1,4 @@
-import { isAbsolute } from "node:path";
+import { isAbsolute } from "./platform.js";
 import { z } from "zod";
 import type { Entry } from "./catalog.js";
 import { type Call, list, mail, Refusal, reserve } from "./mail.js";
@@ -57,7 +57,7 @@ function mailbox(value: string) {
 async function verify(call: Call, accounts: Accounts, input: z.infer<typeof receipt>) {
   const source = sender(accounts, input.from);
   const destinations = identities(accounts, input.to);
-  async function check(accountId: string, type: "sent" | "inbox") {
+  async function check(accountId: string, type: "sent" | "inbox" | "junk") {
     try {
       const matches = folders.parse(await call("listFolders", {accountId}))
         .filter(f => f.accountId === accountId && f.type === type);
@@ -75,7 +75,9 @@ async function verify(call: Call, accounts: Accounts, input: z.infer<typeof rece
   }
   const sentVerified = await check(source.accountId, "sent");
   const inboxVerified = destinations.length === 1 && await check(destinations[0].accountId, "inbox");
-  return {...input, sentVerified, inboxVerified, deliveryVerified:sentVerified && inboxVerified};
+  const junkVerified = !inboxVerified && destinations.length === 1 && await check(destinations[0].accountId, "junk");
+  return {...input, sentVerified, inboxVerified, junkVerified,
+    deliveryVerified:sentVerified && (inboxVerified || junkVerified)};
 }
 
 async function original(call: Call, accounts: Accounts, input: Original) {
@@ -108,8 +110,11 @@ function confirm(expected:string[], supplied:string[]|undefined, required:boolea
     throw new Refusal("Review the latest preview and provide " + field + " in the exact order shown.");
 }
 
-export function outbound(call: Call, ledger: string, allowSend: boolean): Entry[] {
+export function outbound(call: Call, ledger: string, allowSend: boolean, allowWrite = false): Entry[] {
+  const localFiles = allowWrite || allowSend;
   async function submit(input: z.infer<typeof compose> | Original) {
+    if (!localFiles && input.attachments)
+      throw new Refusal("Local attachments require write or send permission.");
     if (!input.dryRun && (!allowSend || !input.requestId))
       throw new Refusal("Sending requires send permission and a unique UUID requestId.");
     if (input.isHtml) checkHtml(input.body);
@@ -183,7 +188,7 @@ export function outbound(call: Call, ledger: string, allowSend: boolean): Entry[
     const id = messageId.safeParse(typeof result.messageId === "string" ?
       result.messageId.replace(/^<([^<>]+)>$/, "$1") : result.messageId);
     const evidence = id.success ? await verify(call, accounts, {...envelope, messageId:id.data}) :
-      {...envelope, sentVerified:false, inboxVerified:false, deliveryVerified:false};
+      {...envelope, sentVerified:false, inboxVerified:false, junkVerified:false, deliveryVerified:false};
     return {status:"submitted", requestId:input.requestId, ...evidence, cc,
       ...(cc.length && {verificationScope:"Primary To only. Cc delivery unverified."})};
   }
@@ -191,15 +196,16 @@ export function outbound(call: Call, ledger: string, allowSend: boolean): Entry[
   function entry<T extends z.ZodObject>(name:string, description:string, schema:T,
       run:(input:z.infer<T>) => Promise<unknown>, readOnlyHint:boolean): Entry {
     const inputSchema = z.toJSONSchema(schema, {target:"draft-7", io:"input"}) as Entry["tool"]["inputSchema"];
+    if (!localFiles) delete inputSchema.properties?.attachments;
     return {tool:{name, description, inputSchema, annotations:{readOnlyHint, destructiveHint:!readOnlyHint, openWorldHint:true}},
       run:async args => run(schema.parse(args))};
   }
   const policy = allowSend ? "Preview by default. Only submit with explicit authorization, dryRun=false and a unique requestId. Never retry an uncertain send." : "Preview only.";
   return [
-    entry("mail_send", "Send plain text or basic HTML from one exact email to one address. Attachments require absolute paths. " + policy, compose, submit, !allowSend),
+    entry("mail_send", "Send plain text or basic HTML from one exact email to one address. " + (localFiles ? "Attachments require absolute paths. " : "") + policy, compose, submit, !allowSend),
     entry("mail_reply", "Quote the original as text. Honor a single Reply-To. For redirected replies or replyAll, review To and Cc then supply confirmedRecipients from preview. " + policy, reply, submit, !allowSend),
-    entry("mail_forward", "Forward original text and original files from the source account. Review originalAttachments then supply confirmedAttachments from preview. attachments adds extra files. " + policy, forward, submit, !allowSend),
-    entry("mail_receipt", "Check Sent and accessible local Inbox by exact unbracketed RFC Message-ID, From and To. False is inconclusive.",
+    entry("mail_forward", "Forward original text and original files from the source account. Review originalAttachments then supply confirmedAttachments from preview. " + (localFiles ? "Use attachments to add extra files. " : "") + policy, forward, submit, !allowSend),
+    entry("mail_receipt", "Check Sent, destination Inbox and then Junk by exact unbracketed RFC Message-ID, From and To. Report junkVerified separately. False is inconclusive. Never resend automatically.",
       receipt, async input => verify(call, await list(call), input), true)
   ];
 }
