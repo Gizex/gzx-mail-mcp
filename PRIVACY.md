@@ -1,4 +1,4 @@
-# MCP Server for Thunderbird · Privacy · 1.0.0
+# MCP Server for Thunderbird · Privacy · 1.0.1
 
 [English](#english) · [Русский](#русский) · [0.6.1](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/PRIVACY.md) · [Older versions](#archive)
 

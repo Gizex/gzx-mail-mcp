@@ -3,9 +3,12 @@
 Run python test/thunderbird-local.py after npm run package:xpi. Set THUNDERBIRD
 to override the Windows executable. Only an ephemeral copy receives a test
 port and a credential. No user profile, external credentials or SMTP are used.
+Set TEST_PDF_SCANS=1 with Pillow 13 installed to exercise offline scan OCR.
 """
+import base64
 import hashlib
 import http.client
+import io
 import json
 import os
 from pathlib import Path
@@ -70,9 +73,36 @@ def fixture(profile, key):
             target.writestr(path, data)
 
 
+def check_scans(tool):
+    from PIL import Image, ImageDraw, ImageFont
+
+    files = []
+    expected = {}
+    for mode, codec, label in [("1", "CCITTFaxDecode", "DOCUMENT 1234"),
+                               ("RGBA", "JPXDecode", "DOCUMENT 5678")]:
+        expected[codec + ".pdf"] = label
+        image = Image.new(mode, (540, 120), "white")
+        ImageDraw.Draw(image).text((10, 14), label, fill="black",
+                                   font=ImageFont.truetype("arial.ttf", 48))
+        out = io.BytesIO()
+        image.save(out, format="PDF")
+        assert codec.encode() in out.getvalue()
+        files.append(dict(name=codec + ".pdf", contentType="application/pdf",
+                          base64=base64.b64encode(out.getvalue()).decode("ascii")))
+    draft = tool("saveDraft", subject="Synthetic scans", body="Offline OCR",
+                 attachments=files, **{"from": "id1"})
+    source = dict(folderPath=draft["folderPath"], messageId=draft["messageId"])
+    result = tool("gzx_documents", action="read", sources=[source], language="en-US")
+    rows = result["documents"]
+    print("PDF scan OCR", [(r["name"], r.get("error"), r.get("text")) for r in rows])
+    assert sorted(r["name"] for r in rows) == sorted(expected)
+    assert all(r.get("ocrUsed") and expected[r["name"]] in r.get("text", "") for r in rows)
+
+
 def exercise(process, key):
     def rpc(method, **params):
-        conn = http.client.HTTPConnection("127.0.0.1", PORT, timeout=10)
+        timeout = 90 if params.get("name") == "gzx_documents" else 10
+        conn = http.client.HTTPConnection("127.0.0.1", PORT, timeout=timeout)
         try:
             payload = json.dumps(dict(jsonrpc="2.0", id=1, method=method, params=params))
             conn.request("POST", "/mcp", payload, {
@@ -119,6 +149,8 @@ def exercise(process, key):
         assert len(messages) == 1 and messages[0]["id"] == ref["messageId"]
         assert messages[0]["read"] is value and messages[0]["flagged"] is value
     print("PASS draft, body, read/unread, star/unstar")
+    if os.environ.get("TEST_PDF_SCANS") == "1":
+        check_scans(tool)
 
     parent = next(f["path"] for f in tool("listFolders") if f["type"] == "inbox")
     tool("createFolder", parentFolderPath=parent, name="Fixture")

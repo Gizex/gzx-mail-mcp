@@ -4,6 +4,7 @@ import vm from "node:vm";
 import {readFileSync} from "node:fs";
 import {webcrypto as crypto} from "node:crypto";
 
+const manifestVersion=JSON.parse(readFileSync(new URL("../store/manifest.json",import.meta.url),"utf8")).version;
 function setup(){
   const event=()=>({addListener(fn){this.fire=fn;}});
   const state={},replies=[],installed=event(),messages=event(),changed=event();
@@ -15,7 +16,7 @@ function setup(){
     async updateKeys(keys){calls.keys=keys;},
     async respond(requestId,status,body){replies.push({requestId,status,body});}
   };
-  const browser={runtime:{id:"addon",getURL:x=>x,getManifest:()=>({version:"1.0.0"}),onInstalled:installed,onMessage:messages},
+  const browser={runtime:{id:"addon",getURL:x=>x,getManifest:()=>({version:manifestVersion}),onInstalled:installed,onMessage:messages},
     storage:{local:{async get(k){return {[k]:structuredClone(state[k])};},async set(data){
       Object.assign(state,structuredClone(data));
       if(data.grants)changed.fire({grants:{newValue:data.grants}},"local");
@@ -46,7 +47,7 @@ test("Standalone settings issue keys once, rotate independently and atomically r
   assert.ok(!JSON.stringify(await msg("status")).includes(state.clients[0].hash));
   const second=await msg("createClient",{name:"Second"});
   assert.equal(calls.starts,1);
-  assert.equal((await ask(first.id,"initialize")).body.result.serverInfo.version,"1.0.0");
+  assert.equal((await ask(first.id,"initialize")).body.result.serverInfo.version,JSON.parse(readFileSync(new URL("../package.json",import.meta.url),"utf8")).version);
   assert.equal((await ask(first.id,"resources/list")).body.result.resources.length,0);
   assert.equal((await ask(first.id,"notifications/initialized",{},false)).status,202);
   assert.equal((await ask(first.id,"tools/call",{name:"listAccounts"})).body.result.content[0].text,'["a"]');

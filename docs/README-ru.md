@@ -2,11 +2,13 @@
 
 [English](../README.md) · [Демонстрация](demo.html) · [Подключение](store.md#установка) · [Инструменты](tools.md) · [Конфиденциальность](../PRIVACY.md#русский) · [История версий](../CHANGELOG.md)
 
-Попросите ИИ-помощника **найти письма без ответа, подготовить вас к встрече или составить черновик**. GZX Mail работает с почтой и календарями, которые уже настроены в Thunderbird. MCP-сервер запускается в самом расширении.
+**«Кто ждёт моего ответа, а от кого жду ответа я?»**
 
-**[Скачать GZX-Mail-MCP.xpi для Windows](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.0/GZX-Mail-MCP.xpi) · v1.0.0 · Thunderbird 153.9–162.x**
+GZX Mail подключает ИИ-помощника к выбранным ящикам и календарям Thunderbird. Попросите его сверить входящие с отправленными, собрать к встрече договорённости из переписки или подготовить ответ. MCP-сервер работает в самом Thunderbird.
 
-[При переходе с 0.6.1](store.md#обновление-и-откат) замените старое подключение stdio. В каталоге Thunderbird может оставаться версия 0.6.1, которой нужна отдельная программа для Windows. Версия 1.0.0 с GitHub работает самостоятельно.
+**[Скачать GZX-Mail-MCP.xpi для Windows](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.1/GZX-Mail-MCP.xpi) · v1.0.1 · Thunderbird 153.9–162.x**
+
+[Установка и обновление](store.md#установка) · [Страница в Thunderbird Add-ons](https://addons.thunderbird.net/ru/thunderbird/addon/gzx-mail-mcp-reader/)
 
 ## Попробуйте на одном ящике
 

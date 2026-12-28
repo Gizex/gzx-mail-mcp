@@ -96,6 +96,8 @@ export async function* pages(data:Uint8Array<ArrayBuffer>,opts:Options,row:Row,u
   const pdf=await import(browser.runtime.getURL("pdf.mjs"));
   pdf.GlobalWorkerOptions.workerSrc=browser.runtime.getURL("pdf.worker.mjs");
   const task=pdf.getDocument({data,isEvalSupported:false,useWasm:false,disableFontFace:true,
+    // PDF.js also resolves its JS-only CCITT/JBIG2 and JPEG 2000 decoders here.
+    wasmUrl:browser.runtime.getURL("pdf-decoders/"),
     useWorkerFetch:false,maxImageSize:MAX,stopAtErrors:true});
   const timer=setTimeout(()=>void task.destroy(),Math.max(1,until-Date.now()));
   try{

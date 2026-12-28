@@ -3,6 +3,6 @@
     "message": "MCP Server for Thunderbird · GZX Mail"
   },
   "extensionDescription": {
-    "message": "Connect AI assistants to Thunderbird mail, calendars and Exchange via Owl. Local MCP server with per-client keys. No companion app."
+    "message": "Ask your AI assistant to find emails you still need to answer and summarize past decisions before your next meeting."
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "gzx-mail-mcp",
-  "version": "1.0.0",
-  "description": "MCP Server for Thunderbird. Search mail, prepare meetings and manage calendars from your AI client.",
+  "version": "1.0.1",
+  "description": "Use AI to find unanswered emails, prepare for meetings and draft replies in Thunderbird.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Gizex/gzx-mail-mcp.git"

@@ -2,13 +2,15 @@
 
 [Русский](docs/README-ru.md) · [Offline demo](docs/demo.html) · [Connect a client](docs/store.md) · [Tool reference](docs/tools.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md)
 
-Ask your AI assistant to **find unanswered mail, prepare for a meeting or draft a reply** using the accounts and calendars you already have in Thunderbird. GZX Mail runs the Model Context Protocol server inside Thunderbird. You install one extension and give a local client its own access key.
+**“Who is waiting for my reply, and who am I still waiting to hear from?”**
+
+GZX Mail connects your AI assistant to the mailboxes and calendars you choose in Thunderbird. Ask it to compare your inbox with sent messages, pull together decisions before a meeting or draft a reply. The MCP server runs inside Thunderbird.
 
 ![Example briefing with synthetic messages showing one reply owed, one pending answer and a meeting](docs/assets/demo.svg)
 
-**[Download GZX-Mail-MCP.xpi for Windows](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.0/GZX-Mail-MCP.xpi) · v1.0.0 · Thunderbird desktop 153.9–162.x**
+**[Download GZX-Mail-MCP.xpi for Windows](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.1/GZX-Mail-MCP.xpi) · v1.0.1 · Thunderbird desktop 153.9–162.x**
 
-[Moving from 0.6.1?](docs/store.md#migration-and-rollback) Replace the old stdio connection. The Thunderbird Add-ons listing may still offer 0.6.1, which needs the Windows companion. The GitHub XPI runs on its own.
+[Installation and updates](docs/store.md) · [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/)
 
 ## Try it with one mailbox
 

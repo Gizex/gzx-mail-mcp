@@ -1,6 +1,6 @@
 # Connecting other MCP clients
 
-Use the [1.0.0 setup guide](store.md) to create a client key and select read-only sources. In your local MCP client choose **Streamable HTTP**. Use `http://127.0.0.1:17831/mcp` and pass your key in the Authorization header as a bearer token. Prefer a client with secret storage. Check that the process making requests runs on the same computer as Thunderbird.
+Use the [1.0.1 setup guide](store.md) to create a client key and select read-only sources. In your local MCP client choose **Streamable HTTP**. Use `http://127.0.0.1:17831/mcp` and pass your key in the Authorization header as a bearer token. Prefer a client with secret storage. Check that the process making requests runs on the same computer as Thunderbird.
 
 Verify the connection with `listAccounts`. In a fresh connection, revoke that key and confirm a new request is refused. Create a separate key for each client you keep. Revocation is per key, permissions are shared.
 

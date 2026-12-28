@@ -18,7 +18,7 @@ const metadata = JSON.stringify({
   name: "io.github.Gizex/gzx-mail-mcp",
   title: "MCP Server for Thunderbird · GZX Mail",
   version,
-  description: "Search mail and manage calendars with a local Thunderbird add-on. Supports Exchange via Owl.",
+  description: "Use AI to find unanswered emails, prepare for meetings and draft replies in Thunderbird.",
   repository: { url, source: "github" },
   websiteUrl: `${url}/blob/v${version}/docs/store.md`
 }, null, 2) + "\n";

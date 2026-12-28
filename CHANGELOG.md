@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.0.1
+
+- Restore offline OCR for PDF scans encoded with CCITT, JBIG2 or JPEG 2000. The extension now includes both JavaScript image decoders from the pinned PDF.js package and their licenses.
+- Install over 1.0.0 in the same Thunderbird profile to keep your existing permissions, client keys and connection settings.
+
 ## [1.0.0](https://github.com/Gizex/gzx-mail-mcp/releases/tag/v1.0.0)
 
 [Download the XPI](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.0/GZX-Mail-MCP.xpi) · [Upgrade from 0.6.1](docs/store.md#migration-and-rollback)

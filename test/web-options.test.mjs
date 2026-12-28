@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
+const manifestVersion=JSON.parse(readFileSync(new URL("../store/manifest.json",import.meta.url),"utf8")).version;
 const html = new URL("../store/options.html",import.meta.url);
 test("settings have complete English and Russian labels and no external installers", () => {
   const source = readFileSync(html,"utf8");
@@ -23,7 +24,7 @@ test("first key, template, one-time token and revocation", {skip: !process.env.G
   page.setDefaultTimeout(4000);
   const failures=[];
   page.on("pageerror",e=>failures.push(e.message));
-  await page.addInitScript(() => {
+  await page.addInitScript((manifestVersion) => {
     let grants, clients=[], change;
     Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{ window.copied=text; }}});
     window.fakeStatus=(used, error="")=>{
@@ -40,7 +41,7 @@ test("first key, template, one-time token and revocation", {skip: !process.env.G
       accounts:{list:async()=>[{id:"1",name:"Team",type:"imap"}]},
       gzxCalendar:{listCalendars:async()=>[]},
       runtime:{
-        getManifest:()=>({version:"1.0.0"}),
+        getManifest:()=>({version:manifestVersion}),
         sendMessage:async msg=>{
           if(msg.type==="setGrants"){
             grants=msg.grants;
@@ -61,7 +62,7 @@ test("first key, template, one-time token and revocation", {skip: !process.env.G
         }
       }
     };
-  });
+  },manifestVersion);
   await page.goto(html.href);
   await page.waitForSelector("#accountIds input");
   assert.ok(await page.isDisabled("#create"));

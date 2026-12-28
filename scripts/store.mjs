@@ -34,6 +34,10 @@ contents.set("full.js",Buffer.from(buildExperiment().replace(/\r\n?/g,"\n")));
 contents.set("mail-core.js",readFileSync("dist/mail-core.js"));
 contents.set("pdf.mjs",readFileSync("node_modules/pdfjs-dist/build/pdf.mjs"));
 contents.set("pdf.worker.mjs",readFileSync("dist/pdf.worker.mjs"));
+for(const name of ["jbig2_nowasm_fallback.js","openjpeg_nowasm_fallback.js",
+  "LICENSE_JBIG2","LICENSE_OPENJPEG","LICENSE_PDFJS_JBIG2","LICENSE_PDFJS_OPENJPEG"]) {
+  contents.set("pdf-decoders/"+name,readFileSync("node_modules/pdfjs-dist/wasm/"+name));
+}
 for(const ext of ["js","wasm"]) {
   const name="tesseract-core-lstm."+ext;
   contents.set("documents/"+name,readFileSync("node_modules/tesseract.js-core/"+name));

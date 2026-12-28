@@ -1,6 +1,6 @@
-# Install GZX Mail 1.0.0
+# Install GZX Mail 1.0.1
 
-[Download GZX-Mail-MCP.xpi](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.0/GZX-Mail-MCP.xpi) · [Инструкция на русском](store.md#установка)
+[Download GZX-Mail-MCP.xpi](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.1/GZX-Mail-MCP.xpi) · [Инструкция на русском](store.md#установка)
 
 1. In Thunderbird desktop 153.9–162.x open **Add-ons and Themes → ⚙ → Install Add-on From File**. Choose the GitHub XPI and review the privileged access prompt.
 2. Grant read access to a single mailbox or calendar and create a key for your local client.
@@ -10,4 +10,4 @@
 ## Older versions
 
 - **0.6.1** uses a Windows companion. [Migrate the old stdio connection](store.md#migration-and-rollback) or follow the [0.6.1 guide](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md).
-- **0.4.x** uses a different add-on ID. Its [CLI setup and updater](https://github.com/Gizex/gzx-mail-mcp/blob/v0.4.2/docs/setup.md) cannot install 1.0.0. Disable that extension before switching.
+- **0.4.x** uses a different add-on ID. Its [CLI setup and updater](https://github.com/Gizex/gzx-mail-mcp/blob/v0.4.2/docs/setup.md) cannot install 1.0.1. Disable that extension before switching.
