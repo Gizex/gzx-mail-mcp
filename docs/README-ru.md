@@ -4,7 +4,7 @@
 [![GitHub Releases](https://img.shields.io/badge/GitHub-XPI-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Gizex/gzx-mail-mcp/releases/latest)
 [![MCP Registry](https://img.shields.io/badge/MCP-%D0%A0%D0%B5%D0%B5%D1%81%D1%82%D1%80-6D45C5?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Gizex%2Fgzx-mail-mcp/versions/latest)
 
-[English](../README.md) · [Настройка](store.md#установка) · [Интерактивное демо](https://gizex.github.io/gzx-mail-mcp/demo.html) · [Что нового](../CHANGELOG.md)
+[English](../README.md) · [Настройка](store.md#установка) · [Интерактивное демо](https://gizex.github.io/gzx-mail-mcp/demo.html) · [Как это работает](https://gizex.pro/posts/thunderbird-mcp/) · [Что нового](../CHANGELOG.md)
 
 Подключите ИИ-помощника к Thunderbird. Попросите его найти письма без ответа, собрать информацию к встрече, сравнить вложения или подготовить ответ. MCP-сервер работает прямо в Thunderbird.
 

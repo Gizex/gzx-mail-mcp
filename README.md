@@ -4,7 +4,7 @@
 [![GitHub Releases](https://img.shields.io/badge/GitHub-Manual%20install-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Gizex/gzx-mail-mcp/releases/latest)
 [![MCP Registry](https://img.shields.io/badge/MCP-Registry-6D45C5?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Gizex%2Fgzx-mail-mcp/versions/latest)
 
-[Русский](docs/README-ru.md) · [Setup guide](docs/store.md) · [Live demo](https://gizex.github.io/gzx-mail-mcp/demo.html) · [Changelog](CHANGELOG.md)
+[Русский](docs/README-ru.md) · [Setup guide](docs/store.md) · [Live demo](https://gizex.github.io/gzx-mail-mcp/demo.html) · [How it works (RU)](https://gizex.pro/posts/thunderbird-mcp/) · [Changelog](CHANGELOG.md)
 
 Connect your AI assistant to Thunderbird. Ask it to find emails that need a reply, catch you up before a meeting, compare attachments or draft a response. The MCP server runs inside Thunderbird.
 
