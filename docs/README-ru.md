@@ -1,10 +1,10 @@
 # MCP-сервер для Thunderbird · GZX Mail
 
 [![Thunderbird Add-ons](https://img.shields.io/badge/Thunderbird-%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D1%82%D1%8C-0D73CC?style=for-the-badge&logo=thunderbird&logoColor=white)](https://addons.thunderbird.net/ru/thunderbird/addon/gzx-mail-mcp-reader/)
-[![GitHub Releases](https://img.shields.io/badge/GitHub-%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20XPI-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Gizex/gzx-mail-mcp/releases/latest)
+[![GitHub Releases](https://img.shields.io/badge/GitHub-XPI-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Gizex/gzx-mail-mcp/releases/latest)
 [![MCP Registry](https://img.shields.io/badge/MCP-%D0%A0%D0%B5%D0%B5%D1%81%D1%82%D1%80-6D45C5?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Gizex%2Fgzx-mail-mcp/versions/latest)
 
-[English](../README.md) · [Настройка](store.md#установка) · [Демонстрация](demo.html) · [Что нового](../CHANGELOG.md)
+[English](../README.md) · [Настройка](store.md#установка) · [Интерактивное демо](https://gizex.github.io/gzx-mail-mcp/demo.html) · [Что нового](../CHANGELOG.md)
 
 Подключите ИИ-помощника к Thunderbird. Попросите его найти письма без ответа, собрать информацию к встрече, сравнить вложения или подготовить ответ. MCP-сервер работает прямо в Thunderbird.
 
@@ -25,7 +25,7 @@
 
 Проверено на Windows с Thunderbird 153.9 ESR и 162.0. Диапазон совместимости Thunderbird — 153.9–162.x.
 
-1. Установите расширение из [Thunderbird Add-ons](https://addons.thunderbird.net/ru/thunderbird/addon/gzx-mail-mcp-reader/) или скачайте XPI с [GitHub](https://github.com/Gizex/gzx-mail-mcp/releases/latest) и выберите «Установить дополнение из файла» в Thunderbird.
+1. Установите расширение из [Thunderbird Add-ons](https://addons.thunderbird.net/ru/thunderbird/addon/gzx-mail-mcp-reader/) (рекомендуемый способ). Нажмите «Загрузить сейчас». Пока Mozilla проверяет выпуск, используйте прямую ссылку — магазин покажет предупреждение о модерации. Если магазин недоступен или вы предпочитаете ручную загрузку, скачайте `GZX-Mail-MCP.xpi` из [GitHub Releases](https://github.com/Gizex/gzx-mail-mcp/releases/latest). В Thunderbird откройте «Дополнения и темы → ⚙ → Установить дополнение из файла» и выберите скачанный XPI.
 2. Откройте настройки GZX Mail, выберите ящик или календарь, разрешите чтение и создайте ключ.
 3. Подключите помощника по [инструкции](store.md#установка). В Windows есть мастер для Codex, Claude Code, Cursor, VS Code, OpenCode 2 и Gemini CLI. Другие локальные клиенты с поддержкой Streamable HTTP можно подключить вручную. Оставьте Thunderbird открытым и храните ключ в защищённом месте.
 

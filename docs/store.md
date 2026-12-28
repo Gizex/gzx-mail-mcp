@@ -1,6 +1,6 @@
 # Connect an MCP client to Thunderbird
 
-[Русский](#установка) · [Data handling](../PRIVACY.md) · [Download 1.0.1](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.1/GZX-Mail-MCP.xpi) · [Update or migrate](#migration-and-rollback)
+[Русский](#установка) · [Data handling](../PRIVACY.md) · [Install from Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/) · [Update or migrate](#migration-and-rollback)
 
 ## Compatibility
 
@@ -11,7 +11,7 @@
 
 ## First connection
 
-1. [Download the 1.0.1 XPI](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.1/GZX-Mail-MCP.xpi) from GitHub and select it in Thunderbird → Add-ons and Themes → ⚙ → Install Add-on From File. Check the version and publisher before confirming. For a source checkout see [build steps](../CONTRIBUTING.md).
+1. Install from [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/) (recommended). Click **Download Now**. While Mozilla reviews the release, use the direct link and expect an unreviewed add-on warning. If the store is unavailable or you prefer manual downloads, get `GZX-Mail-MCP.xpi` from [GitHub Releases](https://github.com/Gizex/gzx-mail-mcp/releases/latest). Open the downloaded XPI through Thunderbird → **Add-ons and Themes → ⚙ → Install Add-on From File**. Review the privileged access prompt and check the publisher before confirming.
 2. Open the extension settings. Choose just one mailbox or calendar for reading and save. Full profile covers every current and future account. Changes and sending are separate options.
 3. Create a named key for one client. Copy the token once and keep it in a private credential store. If you lose it, revoke the key and issue another. **Every active key has the same mailbox and action permissions.** Revoke unused keys before broadening access.
 4. Keep Thunderbird open. Use [Windows setup](#windows-setup) or [manual setup](#manual-setup), then supply the key separately.
@@ -73,7 +73,7 @@ Set `GZX_MAIL_TOKEN` to the raw key in the local environment of the process that
 
 **From 1.0.0** install 1.0.1 over the existing add-on in the same profile. Keep the client connection, keys and permissions. Check the version in Add-ons Manager.
 
-**From 0.6.1** replace the Windows companion and stdio connection with Streamable HTTP. For 1.0.1 use the [GitHub XPI](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.1/GZX-Mail-MCP.xpi). The two versions share an add-on ID.
+**From 0.6.1** replace the Windows companion and stdio connection with Streamable HTTP. Install the current release from Thunderbird Add-ons using the steps above, or use the GitHub XPI for a manual upgrade. The two versions share an add-on ID.
 
 Before upgrading, save the old XPI and the relevant client configuration securely. Record the selected accounts and permissions. Reconcile any pending sends in Sent, Outbox and the destination before switching. Do not replay old requests. Turn off legacy connections while testing. Install 1.0.1, review permissions and create a new client key. Replace the old `gzx_mail` entry manually, including the command, arguments, environment and nested tables. Keep the old companion for rollback. Preserve request reservations in `~/.gzx-mail-mcp/requests` across versions. The 0.4.2 add-on has a different ID and should remain disabled.
 
@@ -81,7 +81,7 @@ To roll back, revoke the new keys, disable 1.0.1 and stop its clients. Remove it
 
 ## Установка
 
-1. В Thunderbird версии от 153.9 до 162.x откройте «Дополнения и темы» → ⚙ → «Установить дополнение из файла». Выберите [XPI версии 1.0.1 с GitHub](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.1/GZX-Mail-MCP.xpi). Из-за привилегированных API расширению нужен полный системный доступ. Проверяйте источник сборки.
+1. Установите расширение из [Thunderbird Add-ons](https://addons.thunderbird.net/ru/thunderbird/addon/gzx-mail-mcp-reader/) (рекомендуемый способ). Нажмите «Загрузить сейчас». Пока Mozilla проверяет выпуск, используйте прямую ссылку — магазин покажет предупреждение о модерации. Если магазин недоступен или вы предпочитаете ручную загрузку, скачайте `GZX-Mail-MCP.xpi` из [GitHub Releases](https://github.com/Gizex/gzx-mail-mcp/releases/latest). В Thunderbird откройте «Дополнения и темы → ⚙ → Установить дополнение из файла» и выберите скачанный XPI. Из-за привилегированных API расширению нужен полный системный доступ. Проверьте источник сборки.
 2. В настройках выберите один ящик или календарь для чтения. Сохраните выбор. Доступ ко всему профилю распространится и на будущие аккаунты. Изменения и отправка включаются отдельно.
 3. Создайте именной ключ для клиента. Скопируйте его сразу и сохраните в защищённом месте. **У всех ключей общие права.** Перед расширением прав отзовите ненужные ключи.
 4. Оставьте Thunderbird открытым. Используйте [настройку в Windows](#настройка-в-windows) или добавьте сервер вручную по шаблону из расширения. В локальном клиенте выберите Streamable HTTP и адрес из настроек. Для Codex используйте [шаблон выше](#codex). Передайте сам ключ отдельно по [таблице клиентов](#windows-setup). Если клиент запрашивает заголовок Authorization, укажите `Bearer`, пробел и ключ. В поле токена нужен только ключ.
@@ -107,4 +107,4 @@ To roll back, revoke the new keys, disable 1.0.1 and stop its clients. Remove it
 
 **С версии 1.0.0** установите 1.0.1 поверх прежнего расширения в том же профиле. Подключение, ключи и права сохраняются. Проверьте номер версии в списке дополнений.
 
-**С версии 0.6.1** замените подключение stdio через отдельную программу на Streamable HTTP. Идентификатор расширения остаётся прежним. Сохраните прежний XPI и копию настроек клиента. Проверьте, нет ли неподтверждённых отправок. Отключите прежнее подключение, установите 1.0.1 с GitHub, перепроверьте права и создайте ключ. Вручную замените раздел `gzx_mail` целиком, включая вложенные настройки. Не удаляйте старую программу до окончания проверки. Для отката отзовите новые ключи, удалите их из среды клиента, отключите 1.0.1 и верните прежнее расширение, совместимую программу и настройки клиента. Перепроверьте права. Не повторяйте отправку автоматически. [Инструкция версии 0.6.1](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md).
+**С версии 0.6.1** замените подключение stdio через отдельную программу на Streamable HTTP. Идентификатор расширения остаётся прежним. Сохраните прежний XPI и копию настроек клиента. Проверьте, нет ли неподтверждённых отправок. Отключите прежнее подключение, установите актуальный выпуск по инструкции выше, перепроверьте права и создайте ключ. Вручную замените раздел `gzx_mail` целиком, включая вложенные настройки. Не удаляйте старую программу до окончания проверки. Для отката отзовите новые ключи, удалите их из среды клиента, отключите 1.0.1 и верните прежнее расширение, совместимую программу и настройки клиента. Перепроверьте права. Не повторяйте отправку автоматически. [Инструкция версии 0.6.1](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md).

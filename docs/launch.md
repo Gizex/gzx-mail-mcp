@@ -1,12 +1,12 @@
 # GZX Mail 1.0.1 for Thunderbird
 
-[Download the XPI](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.1/GZX-Mail-MCP.xpi) · [First connection](store.md) · [Update or migrate](store.md#migration-and-rollback) · [Русский](README-ru.md)
+[Install from Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/) · [First connection](store.md) · [Update or migrate](store.md#migration-and-rollback) · [Русский](README-ru.md)
 
 Which messages still need a reply? Which answers are you waiting for? Ask an MCP client to compare Inbox and Sent, cite each source and flag gaps in synchronization. The server runs inside Thunderbird. Start with a single read-only mailbox. Your client may transmit results to its AI provider.
 
 ## Try the demo
 
-Download [demo.html](demo.html) and open it in a browser. Select Play or step through the example with the arrows. It uses synthetic data. [View the example briefing](assets/demo.svg).
+[Open the interactive demo](https://gizex.github.io/gzx-mail-mcp/demo.html) in your browser. Select Play or step through the example with the arrows. It uses synthetic data. [View the example briefing](assets/demo.svg).
 
 ## Try your own briefing
 

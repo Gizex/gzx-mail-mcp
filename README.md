@@ -1,10 +1,10 @@
 # MCP Server for Thunderbird · GZX Mail
 
 [![Thunderbird Add-ons](https://img.shields.io/badge/Thunderbird-Get%20the%20add--on-0D73CC?style=for-the-badge&logo=thunderbird&logoColor=white)](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/)
-[![GitHub Releases](https://img.shields.io/badge/GitHub-Download%20XPI-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Gizex/gzx-mail-mcp/releases/latest)
+[![GitHub Releases](https://img.shields.io/badge/GitHub-Manual%20install-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Gizex/gzx-mail-mcp/releases/latest)
 [![MCP Registry](https://img.shields.io/badge/MCP-Registry-6D45C5?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Gizex%2Fgzx-mail-mcp/versions/latest)
 
-[Русский](docs/README-ru.md) · [Setup guide](docs/store.md) · [Demo](docs/demo.html) · [Changelog](CHANGELOG.md)
+[Русский](docs/README-ru.md) · [Setup guide](docs/store.md) · [Live demo](https://gizex.github.io/gzx-mail-mcp/demo.html) · [Changelog](CHANGELOG.md)
 
 Connect your AI assistant to Thunderbird. Ask it to find emails that need a reply, catch you up before a meeting, compare attachments or draft a response. The MCP server runs inside Thunderbird.
 
@@ -25,7 +25,7 @@ Connect your AI assistant to Thunderbird. Ask it to find emails that need a repl
 
 Tested on Windows with Thunderbird 153.9 ESR and 162.0. Supported Thunderbird range is 153.9–162.x.
 
-1. Install from [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/) or download the XPI from [GitHub](https://github.com/Gizex/gzx-mail-mcp/releases/latest) and choose **Install Add-on From File** in Thunderbird.
+1. Install from [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/) (recommended). Click **Download Now**. While Mozilla reviews the release, use the direct link and expect an unreviewed add-on warning. If the store is unavailable or you prefer manual downloads, get `GZX-Mail-MCP.xpi` from [GitHub Releases](https://github.com/Gizex/gzx-mail-mcp/releases/latest). Open the downloaded XPI through Thunderbird → **Add-ons and Themes → ⚙ → Install Add-on From File**.
 2. Open GZX Mail settings, select a mailbox or calendar, allow read access and create a client key.
 3. Connect your assistant using the [setup guide](docs/store.md). Guided Windows setup supports Codex, Claude Code, Cursor, VS Code, OpenCode 2 and Gemini CLI. Other local Streamable HTTP clients can connect manually. Keep Thunderbird open and the key private.
 
