@@ -1,34 +1,38 @@
 # MCP Server for Thunderbird · GZX Mail
 
-[Русский](docs/README-ru.md) · [Offline demo](docs/demo.html) · [Connect a client](docs/store.md) · [Tool reference](docs/tools.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md)
+[![Thunderbird Add-ons](https://img.shields.io/badge/Thunderbird-Get%20the%20add--on-0D73CC?style=for-the-badge&logo=thunderbird&logoColor=white)](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/)
+[![GitHub Releases](https://img.shields.io/badge/GitHub-Download%20XPI-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Gizex/gzx-mail-mcp/releases/latest)
+[![MCP Registry](https://img.shields.io/badge/MCP-Registry-6D45C5?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Gizex%2Fgzx-mail-mcp/versions/latest)
 
-**“Who is waiting for my reply, and who am I still waiting to hear from?”**
+[Русский](docs/README-ru.md) · [Setup guide](docs/store.md) · [Demo](docs/demo.html) · [Changelog](CHANGELOG.md)
 
-GZX Mail connects your AI assistant to the mailboxes and calendars you choose in Thunderbird. Ask it to compare your inbox with sent messages, pull together decisions before a meeting or draft a reply. The MCP server runs inside Thunderbird.
+Connect your AI assistant to Thunderbird. Ask it to find emails that need a reply, catch you up before a meeting, compare attachments or draft a response. The MCP server runs inside Thunderbird.
 
-![Example briefing with synthetic messages showing one reply owed, one pending answer and a meeting](docs/assets/demo.svg)
+![Example briefing based on synthetic emails and a calendar event](docs/assets/demo.svg)
 
-**[Download GZX-Mail-MCP.xpi for Windows](https://github.com/Gizex/gzx-mail-mcp/releases/download/v1.0.1/GZX-Mail-MCP.xpi) · v1.0.1 · Thunderbird desktop 153.9–162.x**
+## What you can do
 
-[Installation and updates](docs/store.md) · [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/)
+- **Stay on top of email.** See who needs a reply and who you're waiting to hear from.
+- **Prepare for meetings.** Find related conversations, past decisions and open questions.
+- **Work with attachments.** Search and compare PDF, Word and Excel documents, including scanned PDFs with local OCR.
+- **Manage mail and calendars.** Create drafts, send messages and edit events when you enable those permissions.
 
-## Try it with one mailbox
+## Get started
 
-1. In Thunderbird open **Add-ons and Themes → ⚙ → Install Add-on From File** and select the downloaded XPI. Keep Thunderbird running.
-2. Open the extension settings, share one mailbox for reading and save. Create a key for your client.
-3. On Windows, [add the server](docs/store.md#windows-setup) for Codex, Claude Code, Cursor, VS Code, OpenCode 2 or Gemini CLI. Review the file path and confirm. Supply the key separately through the client environment or the VS Code password prompt. [Manual setup](docs/store.md#manual-setup) is also available.
-4. Reopen the client and ask it to list shared mailboxes. Check the result against your selection before trying a briefing. Never paste the key into chat.
+Tested on Windows with Thunderbird 153.9 ESR and 162.0. Supported Thunderbird range is 153.9–162.x.
 
-> List the accounts I shared. Review the last seven days of Inbox and Sent. Separate emails I owe from replies I’m waiting for. Show dates and sources. Flag any gaps in synchronization. Keep everything read-only.
+1. Install from [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/) or download the XPI from [GitHub](https://github.com/Gizex/gzx-mail-mcp/releases/latest) and choose **Install Add-on From File** in Thunderbird.
+2. Open GZX Mail settings, select a mailbox or calendar, allow read access and create a client key.
+3. Connect your assistant using the [setup guide](docs/store.md). Guided Windows setup supports Codex, Claude Code, Cursor, VS Code, OpenCode 2 and Gemini CLI. Other local Streamable HTTP clients can connect manually. Keep Thunderbird open and the key private.
 
-| If you need… | Try asking… |
-| --- | --- |
-| A meeting brief | “Which emails mention tomorrow's design review? Show decisions and open questions.” |
-| A draft | “Find the latest reply from Alex. Draft a short response here and leave my mailbox unchanged.” |
-| Evidence | “Find the original message and the reply in Sent. Can we verify delivery?” |
+Try this request.
 
-Start with selected mailboxes and calendars. Full profile includes future accounts and allows broader access to contacts, attachments and tasks. Changes and sending require separate permissions. All valid keys share the same grants. Your AI client may send results to a cloud service. Exchange integration requires an existing licensed [Owl](https://www.beonex.com/owl/) setup.
+> Compare my Inbox and Sent over the last seven days. Who is waiting for my reply, and who am I waiting to hear from? Include links to the original messages and keep everything read-only.
 
-[Compatibility](docs/store.md#compatibility) · [Usage guide](docs/agents.md) · [Documents](docs/documents.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](docs/credits.md)
+## Your access, your choice
 
-Independent project based on [Thunderbird MCP by Tomasz Kasperczyk](https://github.com/TKasperczyk/thunderbird-mcp/tree/v0.11.0/extension).
+Start with one mailbox or calendar. Full-profile access includes current and future accounts, contacts and attachments. Changes and sending are separate permissions. All client keys share your chosen permissions and can be revoked individually. Thunderbird requires full system access for privileged features. Your AI client may send data to its provider. Exchange requires a licensed [Owl](https://www.beonex.com/owl/) installation.
+
+[Tool reference](docs/tools.md) · [Document processing](docs/documents.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](docs/credits.md)
+
+Independent project based on [Thunderbird MCP by Tomasz Kasperczyk](https://github.com/TKasperczyk/thunderbird-mcp/tree/v0.11.0/extension). MIT license.
