@@ -4,7 +4,7 @@ Use synthetic messages, events and attachments for reports and tests. Never incl
 
 ## Build the standalone XPI
 
-Use Node.js 22.18+ and npm for development. Start from a clean source checkout or the matching review source archive.
+Packaging alone requires Node.js 22.18+ and npm. Start from a clean source checkout or the matching review source archive.
 
 ```sh
 npm ci --ignore-scripts
@@ -15,7 +15,7 @@ Find the XPI and matching review source archive under `dist/store/`. The packagi
 
 ## Test from the repository
 
-Use Node 26 or newer to run the browser PDF.js build in tests. Run `node scripts/everyday.mjs --check` and `npm test`. Legacy worker tests also need the Python environment described in the [0.6.1 document guide](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/documents.md). The installed 1.0.1 extension requires neither Python nor Node.js.
+Use Node.js 26 as specified in `.nvmrc` (run `nvm use` with nvm-sh). The browser PDF.js tests require native `Promise.try` and `Uint8Array.prototype.toHex`. Install optional dependencies so the offline PDF test can load `@napi-rs/canvas`. Run `node scripts/everyday.mjs --check` and `npm test`. Legacy worker tests also need the Python environment described in the [0.6.1 document guide](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/documents.md). The installed 1.0.1 extension requires neither Python nor Node.js.
 
 Check startup, restricted sources, full profile with sending and changes off, key revocation, partial results and unavailable providers. Test mutations only against controlled fixtures. Keep tool schemas, both READMEs, the [agent guide](docs/agents.md) and [skill](skills/gzx-mail/SKILL.md) aligned.
 

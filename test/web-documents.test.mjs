@@ -43,8 +43,14 @@ test("extension document save requires write grants and strict rules",async()=>{
   assert.deepEqual(requested[0],{category:"a",extension:"pdf",data:"YWJj",sha256:"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"});
 });
 
-const graphics=await import("@napi-rs/canvas").catch(()=>null);
+const graphics=await import("@napi-rs/canvas").catch(error=>{
+  if(process.env.GITHUB_ACTIONS==="true") throw error;
+  return null;
+});
 test("extension reads real MIME PDF, compares and searches text offline",{skip:!graphics},async()=>{
+  for(const [name,method] of [["Promise.try",Promise.try],["Uint8Array.prototype.toHex",Uint8Array.prototype.toHex]]) {
+    assert.equal(typeof method,"function",`PDF.js needs ${name}. Run the tests with Node.js 26 (see .nvmrc). Current version: ${process.version}`);
+  }
   globalThis.DOMMatrix=graphics.DOMMatrix;
   globalThis.browser={runtime:{getURL:file=>new URL("../node_modules/pdfjs-dist/build/"+file,import.meta.url).href}};
   const tool=documents(async(_,args)=>({rawSource:mime(pdf("Version "+args.messageId))}),false)[0];
