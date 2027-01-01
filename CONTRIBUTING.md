@@ -2,6 +2,12 @@
 
 Use synthetic messages, events and attachments for reports and tests. Never include live credentials, mailbox data or profiles. Report security issues [privately](SECURITY.md).
 
+## First contribution
+
+Start with the [offline briefing](docs/verification.md). It exercises the bundled extension without a mailbox. Try changing who receives the copy or removing the reference on the reply. Compare the candidate IDs before changing an expectation.
+
+For a desktop check, [follow the read-only procedure](docs/verification.md#check-a-desktop-client) and record versions and outcomes. For a code change, choose a [maintenance priority](ROADMAP.md), reproduce the behavior with invented input and include the smallest regression test that explains the change.
+
 ## Build the standalone XPI
 
 Packaging alone requires Node.js 22.18+ and npm. Start from a clean source checkout or the matching review source archive.

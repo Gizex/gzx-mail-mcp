@@ -14,6 +14,8 @@ Connect your AI assistant to Thunderbird. Ask it to find emails that need a repl
   <br><em>GZX Mail 1.0.1 settings with demo accounts.</em>
 </p>
 
+**Try it without connecting your inbox.** [Play the browser demo](https://gizex.github.io/gzx-mail-mcp/demo.html) or [run the offline checks](docs/verification.md) with five invented messages. See why a missing Sent folder can make an answered question look open.
+
 ## What you can do
 
 - **Stay on top of email.** See who needs a reply and who you're waiting to hear from.
@@ -43,6 +45,10 @@ Try this request.
 ## Your access, your choice
 
 Start with one mailbox or calendar. Full-profile access includes current and future accounts, contacts and attachments. Changes and sending are separate permissions. All client keys share your chosen permissions and can be revoked individually. Thunderbird requires full system access for privileged features. Your AI client may send data to its provider. Exchange requires a licensed [Owl](https://www.beonex.com/owl/) installation.
+
+## Help test GZX Mail
+
+Tried a new client or Thunderbird version? [Check compatibility](docs/verification.md#check-a-desktop-client) with a disposable profile and share just the versions and results. [See current priorities](ROADMAP.md) for small contributions to mail and document tests.
 
 [Tool reference](docs/tools.md) · [Document processing](docs/documents.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](docs/credits.md)
 

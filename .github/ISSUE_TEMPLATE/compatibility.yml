@@ -1,0 +1,56 @@
+name: Compatibility check / Проверка совместимости
+description: Share a desktop test with synthetic mail / Результат проверки на вымышленной почте
+title: "[Compatibility] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Test steps / Инструкция](https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/verification.md)
+        Public report. Versions and outcomes only. Never include mail, addresses, keys, logs or screenshots.
+        Если видны лишние данные или ключ работает после отзыва, не публикуйте отчёт.
+        [Report access or revocation failures privately / Сообщить приватно](https://github.com/Gizex/gzx-mail-mcp/security/advisories/new)
+  - type: input
+    id: environment
+    attributes:
+      label: OS, Thunderbird and GZX Mail versions / Версии ОС, Thunderbird и GZX Mail
+      placeholder: Windows 11, Thunderbird 162.0, GZX Mail 1.0.1
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client and version / Клиент MCP и версия
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Connection method / Способ подключения
+      options:
+        - Guided Windows setup / Автонастройка Windows
+        - Manual Streamable HTTP / Ручная настройка HTTP
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Read-only check / Проверка чтения
+      options:
+        - Could not connect / Нет подключения
+        - mail_briefing missing / Нет инструмента mail_briefing
+        - listAccounts failed / Ошибка listAccounts
+        - Briefing failed / Ошибка сводки
+        - Briefing returned partial results / Неполная сводка
+        - Briefing matched the test mailbox / Сводка совпала с тестовой почтой
+        - Briefing missed or misclassified mail / Ошибка классификации
+    validations:
+      required: true
+  - type: dropdown
+    id: revocation
+    attributes:
+      label: New request after key revocation / Новый запрос после отзыва ключа
+      options:
+        - Rejected as expected / Отклонён
+        - Not tested / Не проверялось
+    validations:
+      required: true
