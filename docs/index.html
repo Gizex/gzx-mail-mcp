@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>GZX Mail · MCP server for Thunderbird</title>
+<meta name="description" content="Compare Inbox and Sent in Thunderbird with an MCP client. See which replies are missing, check the original messages and prepare for meetings. Try a demo with sample mail.">
+<link rel="canonical" href="https://gizex.github.io/gzx-mail-mcp/">
+<meta property="og:title" content="GZX Mail · MCP server for Thunderbird">
+<meta property="og:description" content="Who needs a reply? Try a sample inbox with no mailbox connection.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gizex.github.io/gzx-mail-mcp/">
+<meta property="og:image" content="https://gizex.github.io/gzx-mail-mcp/assets/preview.png">
+<meta property="og:image:alt" content="GZX Mail · Thunderbird MCP">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#08142a;color:#f5f9ff;font:17px/1.55 system-ui,sans-serif}
+body{margin:0 auto;padding:0 clamp(18px,5vw,72px);max-width:1280px;background:radial-gradient(ellipse at 80% 40%,#15305b 0,transparent 55%)}
+html[lang=en] [lang=ru],html[lang=ru] [lang=en]{display:none}
+header,nav,footer,.links,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:18px}
+header,footer{justify-content:space-between;padding:24px 0}
+.brand{font-size:22px;letter-spacing:-.6px;gap:10px}
+a{color:#98dfff;text-underline-offset:5px}
+a:hover{color:white}
+button,.action{font:inherit;color:inherit;background:transparent;border:1px solid #577094;border-radius:12px;padding:11px 18px;cursor:pointer;text-decoration:none}
+button{padding:6px 13px;font-size:15px}
+a:focus-visible,button:focus-visible{outline:3px solid #ffcf65;outline-offset:5px}
+button:hover,.action:hover{border-color:white}
+main{display:grid;grid-template-columns:1.08fr 1fr;gap:6%;padding:clamp(48px,8vw,112px) 0;align-items:center}
+h1{font-size:clamp(38px,5.2vw,72px);line-height:1.06;letter-spacing:-.045em;margin:18px 0 24px;text-wrap:balance}
+p{color:#bfd0e7;margin:0;max-width:54ch}
+.label{font-size:13px;color:#7ce9d9;text-transform:uppercase;letter-spacing:.13em;font-weight:700}
+.links{margin-top:30px;gap:12px}
+.primary,.primary:hover{background:#7ce9d9;border-color:#7ce9d9;color:#08142a;font-weight:650}
+article{background:#f8fbff;color:#0d203a;box-shadow:0 25px 65px #0309194a;border-radius:24px;padding:clamp(20px,3vw,40px)}
+article small{color:#546581}
+article h2{font-size:clamp(22px,2vw,29px);line-height:1.24;letter-spacing:-.03em;margin:8px 0 24px}
+article div{padding:15px 0;border-top:1px solid #d5e1ef}
+article strong{display:block;font-size:14px;color:#00665f;margin-bottom:4px}
+article div:nth-of-type(2) strong{color:#4446aa}
+article div:last-child{padding-bottom:0}
+aside,footer{border-top:1px solid #344967;font-size:15px}
+aside{padding:24px 0;display:grid;grid-template-columns:1fr 1fr;gap:6%}
+footer{color:#adc1db}
+@media(max-width:820px){main,aside{grid-template-columns:1fr;gap:26px}main{padding:22px 0 34px}header{gap:12px}nav{gap:12px;font-size:15px}.links{margin-top:22px}}
+@media(max-width:480px){.action{width:100%;text-align:center}.brand{font-size:19px}header{padding:18px 0}}
+</style>
+<header>
+<strong class="brand"><svg width="38" height="38" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="tile" x1=".1" y1="0" x2=".74" y2="1">
+      <stop stop-color="#2f99ff"/><stop offset=".55" stop-color="#2246f2"/><stop offset="1" stop-color="#3726b2"/>
+    </linearGradient>
+    <linearGradient id="edge" x1=".25" y1="0" x2=".7" y2="1">
+      <stop stop-color="#91d7ff"/><stop offset=".53" stop-color="#3d68ff"/><stop offset="1" stop-color="#6256ff"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="1" x2=".9" y2=".3">
+      <stop stop-color="#39b0ff"/><stop offset=".62" stop-color="#46f1ff"/><stop offset="1" stop-color="#a1fff4"/>
+    </linearGradient></defs><g id="mark">
+      <rect x="2" y="2" width="124" height="124" rx="32" fill="url(#tile)" stroke="url(#edge)" stroke-width="2"/>
+      <path d="M18 37Q21 32 29 32H112L67 68Q62 72 57 68Z" fill="#fff"/>
+      <path d="M17 47 56 78Q62 83 69 77L110 44V58L70 91Q64 96 57 96H29Q17 96 17 84Z" fill="url(#fold)"/>
+      <path d="M17 47 51 74 22 94Q17 91 17 84Z" fill="#d7f5ff" fill-opacity=".43"/>
+      <path d="M78 96 110 69V84Q110 96 98 96Z" fill="#90fff1"/>
+    </g></svg>GZX Mail</strong>
+<nav><a href="https://github.com/Gizex/gzx-mail-mcp">GitHub ↗</a><button id="language" hidden>Русский</button></nav>
+</header>
+<main>
+<section>
+<div class="label">Thunderbird · MCP</div>
+<h1><span lang="en">Who’s waiting for a reply?</span><span lang="ru">Кто ждёт моего ответа?</span></h1>
+<p lang="en">Ask Codex, Claude Code or another local MCP client to compare Inbox and Sent. See who needs your reply, who owes you one and where to check the original messages.</p>
+<p lang="ru">Попросите Codex, Claude Code или другой локальный MCP-клиент сравнить входящие и отправленные. Узнайте, кому пора ответить и от кого вы сами ждёте ответа. Сверьте выводы с оригиналами писем.</p>
+<div class="links">
+<a class="action primary" id="demo" href="demo.html"><span lang="en">Try the demo →</span><span lang="ru">Посмотреть демо →</span></a>
+<a class="action" id="setup" href="https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/store.md"><span lang="en">Install &amp; connect</span><span lang="ru">Установить и подключить</span></a>
+</div>
+</section>
+<article>
+<small><span lang="en">Sample messages · No mailbox access</span><span lang="ru">Пример · Без доступа к почте</span></small>
+<h2><span lang="en">Inbox and Sent, this week</span><span lang="ru">Переписка за неделю</span></h2>
+<div><strong><span lang="en">Your turn · Inbox</span><span lang="ru">Вам нужно ответить · Входящие</span></strong><span lang="en">Jordan needs the artwork by noon.</span><span lang="ru">Виктор ждёт макет до полудня.</span></div>
+<div><strong><span lang="en">Waiting on Sam · Sent</span><span lang="ru">Ждёте ответа · Отправленные</span></strong><span lang="en">You asked for a shipping estimate on Friday.</span><span lang="ru">В пятницу вы попросили Сашу оценить стоимость доставки.</span></div>
+<div><small><span lang="en">Check the thread before following up. If Sent is missing, a reply may be invisible.</span><span lang="ru">Сверьте цепочку перед напоминанием. Без папки «Отправленные» можно пропустить уже отправленный ответ.</span></small></div>
+</article>
+</main>
+<aside>
+<p lang="en">The MCP server runs in Thunderbird. Start with one read-only mailbox. Your client may share results with its AI provider. <a href="https://github.com/Gizex/gzx-mail-mcp/blob/main/PRIVACY.md">Privacy</a></p>
+<p lang="ru">Сервер работает внутри Thunderbird. Начните с чтения одного ящика. ИИ-клиент может передавать данные своему провайдеру. <a href="https://github.com/Gizex/gzx-mail-mcp/blob/main/PRIVACY.md#русский">Конфиденциальность</a></p>
+<p lang="en">Try five synthetic messages offline or check your desktop client with a disposable profile. <a href="https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/verification.md">Run the checks</a></p>
+<p lang="ru">Запустите тест на пяти вымышленных письмах или проверьте свой клиент на отдельном профиле. <a href="https://github.com/Gizex/gzx-mail-mcp/blob/main/docs/verification.md#проверка-на-вымышленных-письмах">Инструкция</a></p>
+</aside>
+<footer><span>GZX Mail · MIT</span><nav><a href="https://github.com/Gizex/gzx-mail-mcp/releases/latest">GitHub Releases</a><a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Gizex%2Fgzx-mail-mcp/versions/latest">MCP Registry</a></nav></footer>
+<script>
+const language=document.getElementById("language");
+function setLanguage(ru){
+ document.documentElement.lang=ru?"ru":"en";
+ language.textContent=ru?"English":"Русский";
+ language.hidden=false;
+ document.getElementById("demo").href=ru?"demo.html?lang=ru":"demo.html?lang=en";
+ document.getElementById("setup").hash=ru?"установка":"";
+}
+const choice=new URLSearchParams(location.search).get("lang");
+setLanguage(choice==="ru" || (!choice && navigator.language.startsWith("ru")));
+language.onclick=()=>setLanguage(document.documentElement.lang!=="ru");
+</script>
+</html>
