@@ -1,4 +1,4 @@
-# Access in GZX Mail 1.0.1
+# Access in GZX Mail 1.0.2
 
 Thunderbird grants the extension full system access for its privileged APIs. The extension's settings control what authenticated MCP clients may do. **All active keys share the same permissions.** Revoke unused keys before increasing access.
 

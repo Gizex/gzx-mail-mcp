@@ -1,4 +1,4 @@
-# GZX Mail 1.0.1 for Thunderbird
+# GZX Mail 1.0.2 for Thunderbird
 
 [Install from Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/) · [First connection](store.md) · [Update or migrate](store.md#migration-and-rollback) · [Русский](README-ru.md)
 

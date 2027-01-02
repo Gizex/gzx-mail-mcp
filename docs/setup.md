@@ -1,4 +1,4 @@
-# Install GZX Mail 1.0.1
+# Install GZX Mail 1.0.2
 
 [Thunderbird Add-ons](https://addons.thunderbird.net/en-US/thunderbird/addon/gzx-mail-mcp-reader/) · [Инструкция на русском](store.md#установка)
 
@@ -10,4 +10,4 @@
 ## Older versions
 
 - **0.6.1** uses a Windows companion. [Migrate the old stdio connection](store.md#migration-and-rollback) or follow the [0.6.1 guide](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md).
-- **0.4.x** uses a different add-on ID. Its [CLI setup and updater](https://github.com/Gizex/gzx-mail-mcp/blob/v0.4.2/docs/setup.md) cannot install 1.0.1. Disable that extension before switching.
+- **0.4.x** uses a different add-on ID. Its [CLI setup and updater](https://github.com/Gizex/gzx-mail-mcp/blob/v0.4.2/docs/setup.md) cannot install 1.0.2. Disable that extension before switching.
