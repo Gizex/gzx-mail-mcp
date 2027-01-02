@@ -1,0 +1,47 @@
+name: Publish GZX Mail 1.0.2
+on:
+  push:
+    branches: [publish/gzx-mail-1.0.2]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Gizex/gzx-mail-mcp' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7f1866f9f72bbcaa7dd358654b01b8a46eda0c14
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.15.1'
+      - name: Build verified artifacts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 7f1866f9f72bbcaa7dd358654b01b8a46eda0c14
+          npm ci --ignore-scripts
+          node scripts/store.mjs
+          node scripts/registry.mjs
+          sed -n '/^## 1\.0\.2$/,/^## 1\.0\.1$/{ /^## /d; p; }' CHANGELOG.md > notes.md
+          test -s notes.md
+          cd dist/store
+          sha256sum -c SHA256SUMS
+          cat <<'SUMS' | sha256sum -c -
+          57c1ef651c44e6d9f61cb2bd704c3f08652a162321881e0064fb6a4ff0f89892  GZX-Mail-MCP.xpi
+          b8743fd66cad67c626925092b4e4605cef67640c28fdfbb4041c51d775b5a29f  GZX-Mail-Source.zip
+          fa466d763d69e1318e56abdbbcb3af3262305f2d78e40a92c20244816262c50a  server.json
+          SUMS
+      - name: Publish tag and release with all four assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/Gizex/gzx-mail-mcp/commits/main --jq .sha)" = 7f1866f9f72bbcaa7dd358654b01b8a46eda0c14
+          gh release create v1.0.2 --target 7f1866f9f72bbcaa7dd358654b01b8a46eda0c14 --title 'GZX Mail MCP 1.0.2' --notes-file notes.md dist/store/{GZX-Mail-MCP.xpi,GZX-Mail-Source.zip,SHA256SUMS,server.json}
+          gh release view v1.0.2 --json url,isDraft,isPrerelease,assets | jq -e 'select(.isDraft==false and .isPrerelease==false and (.assets|length)==4) | .url'
+          mkdir verify
+          gh release download v1.0.2 -D verify
+          for f in GZX-Mail-MCP.xpi GZX-Mail-Source.zip SHA256SUMS server.json; do cmp "dist/store/$f" "verify/$f"; done
+          test "$(gh api repos/Gizex/gzx-mail-mcp/commits/v1.0.2 --jq .sha)" = 7f1866f9f72bbcaa7dd358654b01b8a46eda0c14
