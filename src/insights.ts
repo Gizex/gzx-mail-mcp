@@ -64,19 +64,23 @@ export async function health(call:Call,id?:string,folderPath?:string) {
   }));
 }
 
+// Fold combining marks before tokenization on both sides of the index.
+function words(value:string) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
 // A 200-row corpus fits in memory. Rank Unicode word prefixes with BM25,
 // returning only matching headers. Never index withheld content.
 function prefixIndex(messages:z.infer<typeof rows>) {
-  const normalize=(s:string)=>s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
   const docs=messages.map(({id,author,subject,date,preview})=>{
     const header={id,author:author.slice(0,500),subject:subject.slice(0,1000),date:date??null};
     const text=[header.author,header.subject,preview.slice(0,2048)].join(" ");
-    return {header,words:normalize(text).match(/[\p{L}\p{N}]+/gu)??[]};
+    return {header,words:words(text)};
   });
   const mean=docs.reduce((n,d)=>n+d.words.length,0)/docs.length || 1;
   return (terms:string[],limit:number)=>{
     const scores=docs.map(()=>0);
-    for (const term of terms.map(normalize)) {
+    for (const term of terms) {
       const counts=docs.map(d=>d.words.reduce((n,w)=>n+Number(w.startsWith(term)),0));
       const matched=counts.filter(Boolean).length;
       const weight=Math.max(1e-6,Math.log((docs.length-matched+0.5)/(matched+0.5)));
@@ -104,8 +108,8 @@ export function insights(call:Call):Entry[] {
     const match = (await boxes(call,accountId)).filter(f=>f.type===folder);
     if(match.length!==1) throw new Refusal("No unique folder.");
     const {path:folderPath,totalMessages,unreadMessages}=match[0];
-    const terms=input.query.match(/[\p{L}\p{N}]+/gu)?.slice(0,12);
-    if(!terms) throw new Refusal("Enter at least one search word.");
+    const terms=words(input.query).slice(0,12);
+    if(!terms.length) throw new Refusal("Enter at least one search word.");
     // Counts alone miss same-size replacements and privacy setting changes.
     // Revalidate the exact bounded input before reusing any cached preview.
     const raw=await call("searchMessages",{folderPath,query:"",includeSubfolders:false,
