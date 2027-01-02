@@ -12,3 +12,14 @@ test("FTS distinguishes scopes, rechecks permissions, supports Cyrillic prefix",
   allowed=false;
   await assert.rejects(index.run(input));
 });
+
+test("mail_index treats composed and decomposed search words identically",async()=>{
+  const index=insights(async n=>n==="listFolders"
+    ? [{path:"folder",type:"inbox",accountId:"a",totalMessages:2,unreadMessages:0}]
+    : [{id:"1",subject:"Отчёт о поставке"},{id:"2",subject:"Отчего так"}]
+  ).find(e=>e.tool.name==="mail_index");
+  for(const query of ["Отчёт","Отчёт".normalize("NFD"),"отчет"]) {
+    const {results}=await index.run({query,accountId:"a"});
+    assert.deepEqual(results.map(row=>row.id),["1"]);
+  }
+});

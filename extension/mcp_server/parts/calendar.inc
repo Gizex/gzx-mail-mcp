@@ -257,21 +257,29 @@
                   return { error: EVENT_INVITATION_SAVE_ERROR };
                 }
 
-                const startJs = new Date(startDate);
+                // Floating dates retain the supplied ISO day regardless of the host zone.
+                // UTC is used only for day arithmetic, never as the event's time zone.
+                const parseDate = value => {
+                  const instant = new Date(value);
+                  if (!allDay || isNaN(instant.getTime())) return instant;
+                  const day = /^(\d{4}-\d{2}-\d{2})(?:T|$)/i.exec(value)?.[1];
+                  if (!day) return new Date(NaN);
+                  const date = new Date(day);
+                  return date.toISOString().slice(0, 10) === day ? date : new Date(NaN);
+                };
+                const startJs = parseDate(startDate);
                 if (isNaN(startJs.getTime())) {
                   return { error: `Invalid startDate: ${startDate}` };
                 }
 
-                let endJs = endDate ? new Date(endDate) : null;
+                let endJs = endDate ? parseDate(endDate) : null;
                 if (endDate && (!endJs || isNaN(endJs.getTime()))) {
                   return { error: `Invalid endDate: ${endDate}` };
                 }
 
                 if (endJs) {
                   if (allDay) {
-                    const startDay = new Date(startJs.getFullYear(), startJs.getMonth(), startJs.getDate());
-                    const endDay = new Date(endJs.getFullYear(), endJs.getMonth(), endJs.getDate());
-                    if (endDay.getTime() < startDay.getTime()) {
+                    if (endJs < startJs) {
                       return { error: "endDate must not be before startDate" };
                     }
                   } else if (endJs.getTime() <= startJs.getTime()) {
@@ -283,45 +291,17 @@
                 event.title = title;
 
                 if (allDay) {
-                  const startDt = cal.createDateTime();
-                  startDt.resetTo(startJs.getFullYear(), startJs.getMonth(), startJs.getDate(), 0, 0, 0, cal.dtz.floating);
-                  startDt.isDate = true;
-                  event.startDate = startDt;
-
-                  const endDt = cal.createDateTime();
-                  if (endJs) {
-                    endDt.resetTo(endJs.getFullYear(), endJs.getMonth(), endJs.getDate(), 0, 0, 0, cal.dtz.floating);
-                    endDt.isDate = true;
-                    // iCal DTEND is exclusive — bump if same as start
-                    if (endDt.compare(startDt) <= 0) {
-                      const bumpedEnd = new Date(endJs.getFullYear(), endJs.getMonth(), endJs.getDate());
-                      bumpedEnd.setDate(bumpedEnd.getDate() + 1);
-                      endDt.resetTo(
-                        bumpedEnd.getFullYear(),
-                        bumpedEnd.getMonth(),
-                        bumpedEnd.getDate(),
-                        0,
-                        0,
-                        0,
-                        cal.dtz.floating
-                      );
-                      endDt.isDate = true;
-                    }
-                  } else {
-                    const defaultEnd = new Date(startJs.getTime());
-                    defaultEnd.setDate(defaultEnd.getDate() + 1);
-                    endDt.resetTo(
-                      defaultEnd.getFullYear(),
-                      defaultEnd.getMonth(),
-                      defaultEnd.getDate(),
-                      0,
-                      0,
-                      0,
-                      cal.dtz.floating
-                    );
-                    endDt.isDate = true;
-                  }
-                  event.endDate = endDt;
+                  const floatingDay = date => {
+                    const dt = cal.createDateTime();
+                    dt.resetTo(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 0, 0, 0, cal.dtz.floating);
+                    dt.isDate = true;
+                    return dt;
+                  };
+                  // iCalendar DTEND is exclusive, including when the caller supplies the same day.
+                  const end = endJs || new Date(startJs.getTime());
+                  if (end.getTime() === startJs.getTime()) end.setUTCDate(end.getUTCDate() + 1);
+                  event.startDate = floatingDay(startJs);
+                  event.endDate = floatingDay(end);
                 } else {
                   event.startDate = cal.dtz.jsDateToDateTime(startJs, cal.dtz.defaultTimezone);
                   if (endJs) {

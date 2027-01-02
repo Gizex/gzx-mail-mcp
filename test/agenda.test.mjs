@@ -178,3 +178,40 @@ test("meeting preparation scopes mail to one account and hides withheld previews
   assert.ok(!JSON.stringify(result).includes("private reply"));
   assert.ok(!JSON.stringify(result).includes("secret"));
 });
+
+test("failed recurring master lookup cannot produce an empty calendar snapshot",async()=>{
+  const source=readFileSync("extension/mcp_server/parts/events.inc","utf8");
+  const calendar={getProperty:()=>true,getItemsAsArray:async()=>{throw new Error("private provider detail");}};
+  const list=new Function("cal","getEnabledCalendars","getCalendarItems",
+    source.slice(0,source.indexOf("function listCategories("))+"\nreturn listEvents;")(
+      {dtz:{jsDateToDateTime:d=>d}},()=>[calendar],async()=>[]);
+  for(const availability of [false,true]) {
+    const result=await list("a",window.startDate,window.endDate,500,availability);
+    assert.match(result.error,/recurring events/i);
+    assert.doesNotMatch(result.error,/private provider detail/);
+  }
+});
+
+test("all-day creation preserves floating dates across offsets and year boundaries",async()=>{
+  const src=readFileSync("extension/mcp_server/parts/calendar.inc","utf8");
+  let saved;
+  const mocks={
+    cal:{dtz:{},createDateTime:()=>({
+      resetTo(y,m,d){this.date=Date.UTC(y,m,d);},compare(other){return this.date-other.date;}
+    })},
+    CalEvent:class {setProperty(){}},normalizeReminders:()=>({minutes:[]}),
+    isSkipReviewBlocked:()=>false,Services:{wm:{getMostRecentWindow:()=>null}},
+    normalizeEventStatus:s=>s,getEnabledCalendars:()=>[{addItem:event=>{saved=event;}}],
+    ensureOrganizer:()=>{}
+  };
+  const create=new Function(...Object.keys(mocks),src.slice(src.indexOf("async function createEvent("),
+    src.indexOf("async function getCalendarItems("))+"\nreturn createEvent;")(...Object.values(mocks));
+  for(const start of ["2026-12-31","2026-12-31T00:00:00+14:00","2026-12-31T23:00:00-10:00"]) {
+    for(const end of [undefined,start,"2027-01-01"]) {
+      const result=await create("Test",start,end,null,null,"a",true,true);
+      assert.equal(result.success,true,result.error);
+      assert.equal(saved.startDate.date,Date.UTC(2026,11,31));
+      assert.equal(saved.endDate.date,Date.UTC(2027,0,1));
+    }
+  }
+});

@@ -73,9 +73,9 @@
                         for (const i of chunk) allItems.push(i);
                       }
                     }
-                  } catch (e) {
-                    if (availability) throw e;
-                    allItems = rangeItems;
+                  } catch {
+                    // A range-only snapshot could report existing occurrences as removed.
+                    return { error: "Cannot load recurring events. Calendar data incomplete." };
                   }
 
                   const seenSeries = new Set();
