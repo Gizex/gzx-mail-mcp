@@ -67,17 +67,17 @@ Set `GZX_MAIL_TOKEN` to the raw key in the local environment of the process that
 | HTTP 403 | Use the exact numeric loopback address shown in settings. The endpoint does not accept browser-origin requests. |
 | A tool is missing | Check the selected access mode and refresh the client catalog. Avoid granting extra access as a diagnostic shortcut. |
 | Messages seem old | Compare with Thunderbird and check provider synchronization. A cached Exchange folder can open while offline. |
-| Installed but no connection | Check that you installed 1.0.1 on the same machine as the MCP client. Remove stale stdio settings from the active server entry. |
+| Installed but no connection | Check that you installed 1.0.2 on the same machine as the MCP client. Remove stale stdio settings from the active server entry. |
 
 ## Migration and rollback
 
-**From 1.0.0** install 1.0.1 over the existing add-on in the same profile. Keep the client connection, keys and permissions. Check the version in Add-ons Manager.
+**From 1.0.0 or 1.0.1** install 1.0.2 over the existing add-on in the same profile. Keep the client connection, keys and permissions. Check the version in Add-ons Manager.
 
 **From 0.6.1** replace the Windows companion and stdio connection with Streamable HTTP. Install the current release from Thunderbird Add-ons using the steps above, or use the GitHub XPI for a manual upgrade. The two versions share an add-on ID.
 
-Before upgrading, save the old XPI and the relevant client configuration securely. Record the selected accounts and permissions. Reconcile any pending sends in Sent, Outbox and the destination before switching. Do not replay old requests. Turn off legacy connections while testing. Install 1.0.1, review permissions and create a new client key. Replace the old `gzx_mail` entry manually, including the command, arguments, environment and nested tables. Keep the old companion for rollback. Preserve request reservations in `~/.gzx-mail-mcp/requests` across versions. The 0.4.2 add-on has a different ID and should remain disabled.
+Before upgrading, save the old XPI and the relevant client configuration securely. Record the selected accounts and permissions. Reconcile any pending sends in Sent, Outbox and the destination before switching. Do not replay old requests. Turn off legacy connections while testing. Install 1.0.2, review permissions and create a new client key. Replace the old `gzx_mail` entry manually, including the command, arguments, environment and nested tables. Keep the old companion for rollback. Preserve request reservations in `~/.gzx-mail-mcp/requests` across versions. The 0.4.2 add-on has a different ID and should remain disabled.
 
-To roll back, revoke the new keys, disable 1.0.1 and stop its clients. Remove its saved tokens and environment variables. Reinstall the previous XPI, restore its matching companion and the original client settings. Keep unrelated later changes. Verify permissions before reconnecting. Review old exports, saved secrets and client history separately. [Version 0.6.1 guide](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md).
+To roll back, revoke the new keys, disable 1.0.2 and stop its clients. Remove its saved tokens and environment variables. Reinstall the previous XPI, restore its matching companion and the original client settings. Keep unrelated later changes. Verify permissions before reconnecting. Review old exports, saved secrets and client history separately. [Version 0.6.1 guide](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md).
 
 ## Установка
 
@@ -105,6 +105,6 @@ To roll back, revoke the new keys, disable 1.0.1 and stop its clients. Remove it
 
 ## Обновление и откат
 
-**С версии 1.0.0** установите 1.0.1 поверх прежнего расширения в том же профиле. Подключение, ключи и права сохраняются. Проверьте номер версии в списке дополнений.
+**С версии 1.0.0 или 1.0.1** установите 1.0.2 поверх прежнего расширения в том же профиле. Подключение, ключи и права сохраняются. Проверьте номер версии в списке дополнений.
 
-**С версии 0.6.1** замените подключение stdio через отдельную программу на Streamable HTTP. Идентификатор расширения остаётся прежним. Сохраните прежний XPI и копию настроек клиента. Проверьте, нет ли неподтверждённых отправок. Отключите прежнее подключение, установите актуальный выпуск по инструкции выше, перепроверьте права и создайте ключ. Вручную замените раздел `gzx_mail` целиком, включая вложенные настройки. Не удаляйте старую программу до окончания проверки. Для отката отзовите новые ключи, удалите их из среды клиента, отключите 1.0.1 и верните прежнее расширение, совместимую программу и настройки клиента. Перепроверьте права. Не повторяйте отправку автоматически. [Инструкция версии 0.6.1](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md).
+**С версии 0.6.1** замените подключение stdio через отдельную программу на Streamable HTTP. Идентификатор расширения остаётся прежним. Сохраните прежний XPI и копию настроек клиента. Проверьте, нет ли неподтверждённых отправок. Отключите прежнее подключение, установите актуальный выпуск по инструкции выше, перепроверьте права и создайте ключ. Вручную замените раздел `gzx_mail` целиком, включая вложенные настройки. Не удаляйте старую программу до окончания проверки. Для отката отзовите новые ключи, удалите их из среды клиента, отключите 1.0.2 и верните прежнее расширение, совместимую программу и настройки клиента. Перепроверьте права. Не повторяйте отправку автоматически. [Инструкция версии 0.6.1](https://github.com/Gizex/gzx-mail-mcp/blob/v0.6.1/docs/store.md).

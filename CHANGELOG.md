@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.0.2
+
+- Fix prefix searches in `mail_index` when a pasted word uses combining marks. For example, both Unicode forms of “Отчёт” now return the same matches.
+- Keep all-day events on the requested calendar date when creating them across time zones. Timed events are unchanged.
+- Report an incomplete calendar when recurring events cannot be loaded. This prevents a failed lookup from making meetings appear to have disappeared.
+- Install over 1.0.0 or 1.0.1 in the same Thunderbird profile. No changes to client configuration or permissions are required.
+
 ## 1.0.1
 
 - Restore offline OCR for PDF scans encoded with CCITT, JBIG2 or JPEG 2000. The extension now includes both JavaScript image decoders from the pinned PDF.js package and their licenses.

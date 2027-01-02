@@ -2,7 +2,7 @@
 
 **Server** `gzx_mail` · **Transport** Streamable HTTP · [Setup](store.md) · [Skill](../skills/gzx-mail/SKILL.md)
 
-Use a local Thunderbird profile running 1.0.1 with a key for this client. Keep credentials out of prompts. Tool names below omit client-specific prefixes.
+Use a local Thunderbird profile running 1.0.2 with a key for this client. Keep credentials out of prompts. Tool names below omit client-specific prefixes.
 
 1. Inspect `tools/list`, then actually call `listAccounts` with `{}`. Use returned identities to select a mailbox. Use `listCalendars` for calendars. A cached catalog does not confirm a connection.
 2. For a review call `mail_briefing` with one account and a bounded interval. Replace the example ID, dates and time zone. Calendar intervals end at the exclusive upper boundary.

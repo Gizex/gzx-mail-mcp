@@ -13,7 +13,7 @@ body:
     id: environment
     attributes:
       label: OS, Thunderbird and GZX Mail versions / Версии ОС, Thunderbird и GZX Mail
-      placeholder: Windows 11, Thunderbird 162.0, GZX Mail 1.0.1
+      placeholder: Windows 11, Thunderbird 162.0, GZX Mail 1.0.2
     validations:
       required: true
   - type: input

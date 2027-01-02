@@ -1,6 +1,6 @@
 {
   "name": "gzx-mail-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Use AI to find unanswered emails, prepare for meetings and draft replies in Thunderbird.",
   "repository": {
     "type": "git",
